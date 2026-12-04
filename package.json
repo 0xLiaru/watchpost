@@ -1,0 +1,30 @@
+{
+  "name": "nobetci",
+  "version": "1.0.0",
+  "description": "Real-time security monitoring and alerting for Soroban smart contracts on Stellar",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "dev": "node --env-file-if-exists=.env src/main.ts",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "@stellar/stellar-sdk": "^17.5.0",
+    "nodemailer": "^10.6.3",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/nodemailer": "^8.0.2",
+    "@types/qrcode": "^1.5.6",
+    "typescript": "^7.0.2"
+  }
+}
