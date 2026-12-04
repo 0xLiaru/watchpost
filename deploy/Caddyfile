@@ -1,7 +1,7 @@
-# DOMAIN comes from .env.production (for example nobetci.example.com).
+# DOMAIN comes from .env.production (for example watchpost.example.com).
 {$DOMAIN} {
 	encode zstd gzip
-	reverse_proxy nobetci:8787
+	reverse_proxy watchpost:8787
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		-Server

@@ -2,8 +2,8 @@
 
 /* ===================== Language ===================== */
 
-const I18N = window.NOBETCI_I18N;
-const LANG_KEY = "nobetci.lang";
+const I18N = window.WATCHPOST_I18N;
+const LANG_KEY = "watchpost.lang";
 const LOCALES = ["en", "tr"];
 
 function initialLocale() {
@@ -28,7 +28,7 @@ function setLocale(next, { persist = true } = {}) {
   locale = next;
   document.documentElement.lang = next;
   if (persist) localStorage.setItem(LANG_KEY, next);
-  document.cookie = `nobetci_lang=${next}; Path=/; Max-Age=31536000; SameSite=Lax`;
+  document.cookie = `watchpost_lang=${next}; Path=/; Max-Age=31536000; SameSite=Lax`;
 }
 
 /* ===================== Helpers ===================== */
@@ -142,7 +142,7 @@ async function api(path, { method = "GET", body } = {}) {
   const headers = { accept: "application/json" };
   if (method !== "GET") {
     headers["content-type"] = "application/json";
-    headers["x-nobetci-request"] = "1";
+    headers["x-watchpost-request"] = "1";
   }
   let res;
   try {
@@ -253,7 +253,7 @@ async function render() {
 
   if (SITE.includes(path)) {
     const view = siteView(path);
-    document.title = path === "/" ? view.title : `${view.title} · Nöbetçi`;
+    document.title = path === "/" ? view.title : `${view.title} · Watchpost`;
     app.replaceChildren(view.el);
     window.scrollTo(0, 0);
     return;
@@ -268,7 +268,7 @@ async function render() {
           : path === "/verify-email"
             ? verifyView()
             : authView(path === "/register");
-    document.title = `${view.title} · Nöbetçi`;
+    document.title = `${view.title} · Watchpost`;
     app.replaceChildren(view.el);
     $("input:not([type=hidden])", app)?.focus();
     return;
@@ -299,7 +299,7 @@ async function render() {
   const banner = billingBanner(path);
   if (banner) main.append(banner);
   markCurrentTab();
-  document.title = `${T(`nav.${path.slice(1)}`)} · Nöbetçi`;
+  document.title = `${T(`nav.${path.slice(1)}`)} · Watchpost`;
   await views[path](main);
 }
 
@@ -331,7 +331,7 @@ function shell() {
     h(
       "div",
       { class: "topbar-inner" },
-      link("/overview", [h("img", { src: "/assets/logo.svg", alt: "", width: 22, height: 22 }), h("span", { class: "brand-name" }, "Nöbetçi")], "brand"),
+      link("/overview", [h("img", { src: "/assets/logo.svg", alt: "", width: 22, height: 22 }), h("span", { class: "brand-name" }, "Watchpost")], "brand"),
       h(
         "div",
         { class: "topbar-status" },
@@ -659,7 +659,7 @@ function authShell(title, lead, ...content) {
     h(
       "div",
       { class: "auth-card" },
-      h("div", { class: "auth-brand" }, h("img", { src: "/assets/logo.svg", alt: "", width: 32, height: 32 }), h("span", {}, "Nöbetçi")),
+      h("div", { class: "auth-brand" }, h("img", { src: "/assets/logo.svg", alt: "", width: 32, height: 32 }), h("span", {}, "Watchpost")),
       h("h1", {}, title),
       lead ? h("p", { class: "muted" }, lead) : null,
       ...content,
@@ -827,7 +827,7 @@ const SITE = ["/", "/contact", "/terms", "/privacy", "/refunds"];
 
 function legalFacts() {
   const m = state.meta || {};
-  const op = m.operator || { name: "Nöbetçi", email: null, address: null, country: "Türkiye" };
+  const op = m.operator || { name: "Watchpost", email: null, address: null, country: "Türkiye" };
   const b = m.billing?.enabled ? m.billing : null;
   return {
     name: op.name,
@@ -849,7 +849,7 @@ function siteHeader() {
     h(
       "div",
       { class: "site-inner site-head-inner" },
-      link(state.user ? "/overview" : "/", [h("img", { src: "/assets/logo.svg", alt: "", width: 24, height: 24 }), h("span", { class: "brand-name" }, "Nöbetçi")], "brand"),
+      link(state.user ? "/overview" : "/", [h("img", { src: "/assets/logo.svg", alt: "", width: 24, height: 24 }), h("span", { class: "brand-name" }, "Watchpost")], "brand"),
       h(
         "nav",
         { class: "site-nav", "aria-label": T("nav.label") },
@@ -886,7 +886,7 @@ function siteFooter() {
     h(
       "div",
       { class: "site-inner site-foot-inner" },
-      h("span", { class: "muted small" }, `© ${new Date().getFullYear()} ${op?.name || "Nöbetçi"}`),
+      h("span", { class: "muted small" }, `© ${new Date().getFullYear()} ${op?.name || "Watchpost"}`),
       h(
         "nav",
         { class: "site-foot-links", "aria-label": T("site.footerNav") },
@@ -970,7 +970,7 @@ function landing(main) {
     ),
     h("section", { class: "site-section cta-band" }, h("div", { class: "site-inner" }, h("h2", {}, T("site.ctaTitle")), cta())),
   );
-  return `Nöbetçi · ${T("site.heroTitle")}`;
+  return `Watchpost · ${T("site.heroTitle")}`;
 }
 
 function contactPage(main) {
@@ -1013,7 +1013,7 @@ function contactPage(main) {
 }
 
 function legalPage(main, which) {
-  const L = window.NOBETCI_LEGAL;
+  const L = window.WATCHPOST_LEGAL;
   const doc = (L[locale] || L.en)[which](legalFacts());
   main.append(
     h(
@@ -1072,7 +1072,7 @@ function adminContactPanel() {
                 toggle.disabled = false;
               }
             });
-            const subject = `Re: ${T(`contact.t_${m.topic}`)} – Nöbetçi`;
+            const subject = `Re: ${T(`contact.t_${m.topic}`)} – Watchpost`;
             return h(
               "article",
               { class: `contact-item${m.handledAt ? " is-handled" : ""}` },
@@ -3187,7 +3187,7 @@ function channelDialog(channel) {
         name: "webhookUrl",
         type: "url",
         required: !editing,
-        placeholder: editing ? cfg.target : "https://example.com/hooks/nobetci",
+        placeholder: editing ? cfg.target : "https://example.com/hooks/watchpost",
         hint: keepHint || T("channels.webhookHint"),
       }),
       field({

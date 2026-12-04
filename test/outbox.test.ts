@@ -147,7 +147,7 @@ describe("outbox", () => {
   });
 
   it("pending deliveries survive a restart", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "nobetci-"));
+    const dir = mkdtempSync(join(tmpdir(), "watchpost-"));
     const path = join(dir, "db.sqlite");
     try {
       const s1 = new Store(path);

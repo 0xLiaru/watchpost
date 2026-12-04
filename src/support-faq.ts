@@ -327,8 +327,8 @@ export function createFaqResponder(): SupportResponder {
         "Customer pasted what looks like a Stellar secret key",
         pick(
           L,
-          "Mesajınızda bir Stellar gizli anahtarı (S ile başlayan) görünüyor. Bu anahtarı ele geçirilmiş sayın ve fonlarınızı hemen yeni bir hesaba taşıyın. Nöbetçi asla gizli anahtar istemez. Talebinizi ekibimize de ilettik.",
-          "Your message seems to contain a Stellar secret key (starting with S). Treat that key as compromised and move your funds to a new account right away. Nöbetçi never asks for secret keys. We've also passed your ticket to the team.",
+          "Mesajınızda bir Stellar gizli anahtarı (S ile başlayan) görünüyor. Bu anahtarı ele geçirilmiş sayın ve fonlarınızı hemen yeni bir hesaba taşıyın. Watchpost asla gizli anahtar istemez. Talebinizi ekibimize de ilettik.",
+          "Your message seems to contain a Stellar secret key (starting with S). Treat that key as compromised and move your funds to a new account right away. Watchpost never asks for secret keys. We've also passed your ticket to the team.",
         ),
       );
     }

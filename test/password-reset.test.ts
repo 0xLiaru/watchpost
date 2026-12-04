@@ -35,7 +35,7 @@ describe("password reset storage", () => {
   });
 
   it("upgrades a v3 database without losing accounts, and gives existing accounts a trial", () => {
-    const dir = mkdtempSync(join(tmpdir(), "nobetci-"));
+    const dir = mkdtempSync(join(tmpdir(), "watchpost-"));
     try {
       const path = join(dir, "db.sqlite");
       const s1 = new Store(path);
@@ -72,7 +72,7 @@ describe("password reset storage", () => {
 describe("account emails", () => {
   it("escape user input and include a plain-text version", () => {
     const m = passwordResetEmail("en", { email: "x@example.com", name: "<b>Eve</b>" }, "https://watch.example.com/reset-password?token=abc", 60);
-    assert.equal(m.subject, "Reset your Nöbetçi password");
+    assert.equal(m.subject, "Reset your Watchpost password");
     assert.ok(m.html.includes("Hello &lt;b&gt;Eve&lt;/b&gt;,"));
     assert.ok(!m.html.includes("<b>Eve"));
     assert.ok(m.text.includes("https://watch.example.com/reset-password?token=abc"));
@@ -86,7 +86,7 @@ describe("mail settings", () => {
   it("is off without SMTP, and requires a sender with SMTP", () => {
     assert.equal(loadSettings({}).mail.transport, "none");
     assert.throws(() => loadSettings({ SMTP_HOST: "smtp.example.com" }), /MAIL_FROM/);
-    const s = loadSettings({ SMTP_HOST: "smtp.example.com", MAIL_FROM: "Nöbetçi <a@example.com>", SMTP_PORT: "465", SMTP_USER: "u", SMTP_PASS: "p" });
+    const s = loadSettings({ SMTP_HOST: "smtp.example.com", MAIL_FROM: "Watchpost <a@example.com>", SMTP_PORT: "465", SMTP_USER: "u", SMTP_PASS: "p" });
     assert.equal(s.mail.transport, "smtp");
     assert.equal(s.mail.smtpSecure, true, "port 465 uses TLS from the start");
     assert.equal(loadSettings({ SMTP_HOST: "h", MAIL_FROM: "a@b.co" }).mail.smtpSecure, false);
@@ -114,7 +114,7 @@ describe("mail settings", () => {
       assert.equal(meta.passwordReset, false);
       const r = await fetch(`${base}/api/auth/forgot`, {
         method: "POST",
-        headers: { "content-type": "application/json", "x-nobetci-request": "1" },
+        headers: { "content-type": "application/json", "x-watchpost-request": "1" },
         body: JSON.stringify({ email: "a@example.com" }),
       });
       assert.equal(r.status, 503);

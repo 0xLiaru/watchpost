@@ -127,7 +127,7 @@ async function main(): Promise<void> {
         : "Destek: otomatik yanıt kapalı, talepler doğrudan ekibe",
   );
   const server = await startServer({ settings, store, outbox, watcher, mailer, payments, support, supportMode, log, version: VERSION });
-  log.info(`Nöbetçi ${VERSION} · ağ: ${settings.network} · ${store.countUsers()} hesap`);
+  log.info(`Watchpost ${VERSION} · ağ: ${settings.network} · ${store.countUsers()} hesap`);
   log.info(`Panel: ${settings.publicUrl} (dinlenen adres ${settings.host}:${settings.port})`);
 
   const stop = new AbortController();
@@ -159,7 +159,7 @@ async function main(): Promise<void> {
     const newest = backups.list()[0];
     const due = () => {
       const last = backups.list()[0];
-      const at = last ? Date.parse(last.replace(/^nobetci-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})\.db$/, "$1-$2-$3T$4:$5:$6Z")) : 0;
+      const at = last ? Date.parse(last.replace(/^watchpost-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})\.db$/, "$1-$2-$3T$4:$5:$6Z")) : 0;
       return Number.isNaN(at) || Date.now() - at >= settings.backup.intervalHours * 3600_000;
     };
     if (!newest || due()) backups.run();

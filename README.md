@@ -1,14 +1,14 @@
-# Nöbetçi
+# Watchpost
 
 Real-time security monitoring and alerting for Soroban smart contracts on Stellar.
 
 [Türkçe özet aşağıda](#türkçe)
 
-Nöbetçi continuously reads the events of the contracts you watch through Stellar RPC. When it sees a large withdrawal, an admin or upgrade change, or unusual activity, it notifies you within seconds by email, on Discord or Slack, or through your own webhook. If Nöbetçi itself loses contact with the network, it tells you that too.
+Watchpost continuously reads the events of the contracts you watch through Stellar RPC. When it sees a large withdrawal, an admin or upgrade change, or unusual activity, it notifies you within seconds by email, on Discord or Slack, or through your own webhook. If Watchpost itself loses contact with the network, it tells you that too.
 
-Nöbetçi only **reads** from Stellar. It holds no keys, signs no transactions and moves no funds.
+Watchpost only **reads** from Stellar. It holds no keys, signs no transactions and moves no funds.
 
-> An audit reviews a contract before it goes live. Nöbetçi watches it around the clock after it goes live. One does not replace the other; Nöbetçi is the second line of defence after the audit.
+> An audit reviews a contract before it goes live. Watchpost watches it around the clock after it goes live. One does not replace the other; Watchpost is the second line of defence after the audit.
 
 ## Features
 
@@ -48,15 +48,15 @@ Open <http://localhost:8787>, create an account and add a contract. On testnet, 
 ### Docker
 
 ```powershell
-docker build -t nobetci .
-docker run -d --name nobetci -p 8787:8787 -v nobetci-data:/data --env-file .env nobetci
+docker build -t watchpost .
+docker run -d --name watchpost -p 8787:8787 -v watchpost-data:/data --env-file .env watchpost
 ```
 
 The container listens on `0.0.0.0:8787`, keeps its database in the `/data` volume and reports its health through `GET /health`.
 
 ### Production deployment (HTTPS)
 
-[deploy/](deploy) runs Nöbetçi behind [Caddy](https://caddyserver.com), which gets and renews a Let's Encrypt certificate by itself. On a server with Docker (any small VPS with 1 GB of memory is enough):
+[deploy/](deploy) runs Watchpost behind [Caddy](https://caddyserver.com), which gets and renews a Let's Encrypt certificate by itself. On a server with Docker (any small VPS with 1 GB of memory is enough):
 
 1. Point your domain's DNS record (A/AAAA) at the server.
 2. Copy the example settings and fill them in — at least `DOMAIN`, `PUBLIC_URL`, `RPC_URL` for mainnet, `ADMIN_EMAILS`, the `OPERATOR_*` details and SMTP:
@@ -71,7 +71,7 @@ The container listens on `0.0.0.0:8787`, keeps its database in the `/data` volum
    ```
 4. Open `https://your-domain`, register with an address in `ADMIN_EMAILS` and check the Admin tab.
 
-To update, pull the new code and run the same `up -d --build` command; the database migrates itself on start. Logs: `docker compose -f deploy/docker-compose.yml logs -f nobetci`.
+To update, pull the new code and run the same `up -d --build` command; the database migrates itself on start. Logs: `docker compose -f deploy/docker-compose.yml logs -f watchpost`.
 
 ### Backups
 
@@ -80,10 +80,10 @@ The database is copied with SQLite's `VACUUM INTO` (a consistent snapshot, witho
 Backups sit on the same disk as the database. Copy them off the server regularly, for example:
 
 ```sh
-docker compose -f deploy/docker-compose.yml cp nobetci:/data/backups ./nobetci-backups
+docker compose -f deploy/docker-compose.yml cp watchpost:/data/backups ./watchpost-backups
 ```
 
-To restore, stop the service, replace `nobetci.db` in the data volume with a backup file (and delete any `nobetci.db-wal` / `nobetci.db-shm` next to it), then start it again.
+To restore, stop the service, replace `watchpost.db` in the data volume with a backup file (and delete any `watchpost.db-wal` / `watchpost.db-shm` next to it), then start it again.
 
 ### Legal pages
 
@@ -106,10 +106,10 @@ How a payment works:
 
 1. The user picks a plan on the **Billing** page and gets your payment address, the amount and a unique memo (for example `NB-92DNAZQX`), plus a QR code and an "Open in wallet" link (SEP-7).
 2. They pay from any Stellar wallet or an exchange that supports memos.
-3. Nöbetçi reads incoming payments to your address from Horizon every 10 seconds, matches the memo, and extends the account. Partial payments add up; paying early adds the new days on top of the time left.
+3. Watchpost reads incoming payments to your address from Horizon every 10 seconds, matches the memo, and extends the account. Partial payments add up; paying early adds the new days on top of the time left.
 4. A receipt email is sent. Reminders go out one day before a trial ends, three days before a subscription ends, and when access ends.
 
-Nöbetçi never holds keys: it only reads payments to your address. To enable billing:
+Watchpost never holds keys: it only reads payments to your address. To enable billing:
 
 ```
 PAYMENT_ADDRESS=G...your Stellar account...
@@ -149,7 +149,7 @@ SMTP_HOST=smtp.example.com
 SMTP_PORT=587            # 465 = TLS from the start, 587 = STARTTLS
 SMTP_USER=...
 SMTP_PASS=...
-MAIL_FROM="Nöbetçi <no-reply@your-domain.com>"
+MAIL_FROM="Watchpost <no-reply@your-domain.com>"
 ```
 
 `PUBLIC_URL` must be the address users open, because reset links are built from it. Without SMTP, the "Forgot your password?" link is hidden. For local development, `MAIL_TRANSPORT=log` writes the emails to the server log instead of sending them.
@@ -166,12 +166,12 @@ All settings are environment variables. See [.env.example](.env.example) for the
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `NOBETCI_NETWORK` | `testnet` | `testnet` or `mainnet` |
+| `WATCHPOST_NETWORK` | `testnet` | `testnet` or `mainnet` |
 | `RPC_URL` | public testnet RPC | Required for mainnet |
 | `HOST` / `PORT` | `127.0.0.1` / `8787` | Listen address |
 | `PUBLIC_URL` | `http://localhost:PORT` | Address users open; `https` makes the session cookie Secure |
 | `TRUST_PROXY` | `false` | Use `X-Forwarded-For` for rate limiting (only behind a proxy) |
-| `DB_PATH` | `data/nobetci.db` | SQLite database |
+| `DB_PATH` | `data/watchpost.db` | SQLite database |
 | `POLL_INTERVAL_SECONDS` | `5` | How often RPC is read |
 | `START_FROM_LEDGERS_AGO` | `0` | Ledgers to back-fill on the very first start |
 | `HEALTH_ALERT_AFTER_SECONDS` | `120` | Outage alert threshold |
@@ -193,7 +193,7 @@ All settings are environment variables. See [.env.example](.env.example) for the
 | `MAIL_TRANSPORT` | `smtp` if `SMTP_HOST` is set, else `none` | `smtp`, `log` (development: print to the log) or `none` |
 | `ALLOW_PRIVATE_WEBHOOKS` | `false` | Development only: allow `http://` and private network webhooks |
 | `REQUIRE_EMAIL_VERIFICATION` | `true` | New accounts verify their email before monitoring (only when SMTP is set) |
-| `OPERATOR_NAME` / `OPERATOR_EMAIL` / `OPERATOR_ADDRESS` / `OPERATOR_COUNTRY` | `Nöbetçi` / empty / empty / `Türkiye` | Who runs the service; shown on the legal pages and in the footer |
+| `OPERATOR_NAME` / `OPERATOR_EMAIL` / `OPERATOR_ADDRESS` / `OPERATOR_COUNTRY` | `Watchpost` / empty / empty / `Türkiye` | Who runs the service; shown on the legal pages and in the footer |
 | `BACKUP_DIR` | `backups/` next to the database | Where automatic backups are written |
 | `BACKUP_INTERVAL_HOURS` / `BACKUP_KEEP` | `24` / `7` | Backup interval (`0` turns backups off) and how many to keep |
 
@@ -223,7 +223,7 @@ Every rule has a severity (critical, warning, info) and an optional cooldown.
 }
 ```
 
-`id` is stable for each alert. Delivery is at-least-once, so use it to drop duplicates. Every request carries `x-nobetci-event: alert`. With a signing secret, requests also carry `x-nobetci-timestamp` (Unix seconds) and `x-nobetci-signature: sha256=hex(HMAC_SHA256(secret, timestamp + "." + body))`.
+`id` is stable for each alert. Delivery is at-least-once, so use it to drop duplicates. Every request carries `x-watchpost-event: alert`. With a signing secret, requests also carry `x-watchpost-timestamp` (Unix seconds) and `x-watchpost-signature: sha256=hex(HMAC_SHA256(secret, timestamp + "." + body))`.
 
 ```js
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -248,7 +248,7 @@ Webhook URLs must use HTTPS and must not point to localhost or private networks.
 - Pages are served with a strict Content Security Policy and no inline scripts or styles.
 - Webhook secrets and channel URLs are never returned in full to the browser.
 
-Run Nöbetçi behind a TLS-terminating reverse proxy in production and set `PUBLIC_URL` to the `https://` address.
+Run Watchpost behind a TLS-terminating reverse proxy in production and set `PUBLIC_URL` to the `https://` address.
 
 ## How it works
 
@@ -265,7 +265,7 @@ Stellar RPC ──getEvents──▶ Watcher ──▶ RuleEngine ──▶ Outb
 
 ## Known limitations
 
-- Nöbetçi sees the **events** contracts emit. An upgrade or admin change that emits no event is not detected yet.
+- Watchpost sees the **events** contracts emit. An upgrade or admin change that emits no event is not detected yet.
 - Failed transactions emit no events, so there is no failure-rate rule yet.
 - Testnet RPC keeps events for about 7 days; a longer outage loses the events in between.
 - Billing accepts Stellar payments only; there is no card payment yet, and subscriptions do not renew automatically.
@@ -297,7 +297,7 @@ MIT
 
 ## Türkçe
 
-Nöbetçi, Stellar üzerindeki Soroban contract'ları için canlı güvenlik izleme ve uyarı servisidir. İzlediğiniz contract'ların olaylarını Stellar RPC üzerinden sürekli okur; büyük bir çekim, yetki ya da kod değişikliği veya olağan dışı bir hareket gördüğünde e-posta, Discord, Slack veya webhook ile saniyeler içinde haber verir. Yalnızca okur; anahtar tutmaz, işlem imzalamaz.
+Watchpost, Stellar üzerindeki Soroban contract'ları için canlı güvenlik izleme ve uyarı servisidir. İzlediğiniz contract'ların olaylarını Stellar RPC üzerinden sürekli okur; büyük bir çekim, yetki ya da kod değişikliği veya olağan dışı bir hareket gördüğünde e-posta, Discord, Slack veya webhook ile saniyeler içinde haber verir. Yalnızca okur; anahtar tutmaz, işlem imzalamaz.
 
 **Kullanım:** Hesap açın, contract adresini ekleyin (token contract'ları için hazır kurallar var), Bildirimler sayfasından bir kanal bağlayıp deneme bildirimi gönderin. Arayüz ve uyarı metinleri Türkçe ya da İngilizce olabilir; dil Ayarlar'dan değiştirilir.
 
@@ -317,13 +317,13 @@ Ardından <http://localhost:8787> adresini açın. Docker ile çalıştırmak i�
 
 **Destek:** Her hesabın bir "Destek" sayfası vardır; talepleri Yönetim sekmesinden yanıtlarsınız. İlk yanıtı varsayılan olarak ücretsiz SSS asistanı verir: soruyu sık sorulan sorularla eşleştirir, kullanıcının memo'su ya da hata veren kanalı gibi bilgileri ekler; hiçbir veri dışarı çıkmaz. Eşleşme yoksa talep ekibe düşer. İsterseniz `.env` dosyasına `ANTHROPIC_API_KEY` yazarak ilk yanıtı yapay zekâya (Claude, ücretli) verdirebilirsiniz; ödeme işleme, iade ya da emin olmadığı durumlarda talebi ekibe devreder ve yöneticilere e-posta gider. Yapay zekâ hiçbir işlem yapamaz, yalnızca yanıt yazar.
 
-**Abonelik:** Yeni hesaplara 3 günlük deneme verilir; ardından Aylık Pro (19 USDC) ya da Yıllık Pro (190 USDC) Stellar üzerinden peşin ödenir. Ödemeyi açmak için `.env` dosyasına `PAYMENT_ADDRESS=G...` yazın: USDC güven hattı (trustline) olan bir Stellar hesabı olmalı. Nöbetçi anahtar tutmaz; bu hesaba gelen ödemeleri Horizon'dan okur ve memo ile eşleştirir. `PAYMENT_ADDRESS` yoksa ödeme sistemi kapalıdır ve herkes süresiz kullanır.
+**Abonelik:** Yeni hesaplara 3 günlük deneme verilir; ardından Aylık Pro (19 USDC) ya da Yıllık Pro (190 USDC) Stellar üzerinden peşin ödenir. Ödemeyi açmak için `.env` dosyasına `PAYMENT_ADDRESS=G...` yazın: USDC güven hattı (trustline) olan bir Stellar hesabı olmalı. Watchpost anahtar tutmaz; bu hesaba gelen ödemeleri Horizon'dan okur ve memo ile eşleştirir. `PAYMENT_ADDRESS` yoksa ödeme sistemi kapalıdır ve herkes süresiz kullanır.
 
 **E-posta doğrulama ve e-posta uyarıları:** SMTP ayarlıysa yeni hesaplar, contract eklemeden ve ödeme yapmadan önce e-postalarına gelen bağlantıyı açar; deneme süresi doğrulamayla başlar. Bildirimler sayfasında "E-posta" kanalı da çıkar; uyarılar yalnızca hesabın kendi doğrulanmış adresine gider.
 
 **Site, iletişim ve yasal sayfalar:** Giriş yapmamış ziyaretçiler ana sayfada özellikleri ve fiyatları görür. `/contact` iletişim formu mesajları yöneticilere e-postayla gider ve Yönetim sekmesinde listelenir. `/terms`, `/privacy` (KVKK aydınlatma metni) ve `/refunds` sayfaları `.env` dosyasındaki `OPERATOR_NAME`, `OPERATOR_EMAIL`, `OPERATOR_ADDRESS`, `OPERATOR_COUNTRY` bilgileriyle doldurulur. **Bu metinler iyi bir başlangıçtır ama hukuki danışmanlık değildir; ödeme almaya başlamadan önce bir avukata kontrol ettirin.**
 
-**Yayına alma (HTTPS):** `deploy/` klasörü Nöbetçi'yi Caddy arkasında çalıştırır; sertifikayı Caddy kendisi alır ve yeniler. Alan adınızı sunucuya yönlendirin, `deploy/.env.production.example` dosyasını `deploy/.env.production` olarak kopyalayıp doldurun ve `docker compose -f deploy/docker-compose.yml up -d --build` komutunu çalıştırın. Ayrıntılar yukarıdaki "Production deployment" bölümünde.
+**Yayına alma (HTTPS):** `deploy/` klasörü Watchpost'u Caddy arkasında çalıştırır; sertifikayı Caddy kendisi alır ve yeniler. Alan adınızı sunucuya yönlendirin, `deploy/.env.production.example` dosyasını `deploy/.env.production` olarak kopyalayıp doldurun ve `docker compose -f deploy/docker-compose.yml up -d --build` komutunu çalıştırın. Ayrıntılar yukarıdaki "Production deployment" bölümünde.
 
 **Yedekleme ve kesinti e-postaları:** Veritabanı varsayılan olarak günde bir kez yedeklenir, son 7 yedek saklanır (`BACKUP_INTERVAL_HOURS`, `BACKUP_KEEP`). İzleme durursa ve yeniden başlarsa ya da yedek alınamazsa `ADMIN_EMAILS` adreslerine e-posta gider. Yedekleri düzenli olarak sunucu dışına kopyalayın.
 

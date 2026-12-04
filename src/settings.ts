@@ -142,8 +142,8 @@ function url(value: string, key: string): string {
 }
 
 export function loadSettings(env: NodeJS.ProcessEnv = process.env): Settings {
-  const network = (str(env, "NOBETCI_NETWORK") ?? "testnet") as Network;
-  if (network !== "testnet" && network !== "mainnet") throw new SettingsError("NOBETCI_NETWORK testnet ya da mainnet olmalı");
+  const network = (str(env, "WATCHPOST_NETWORK") ?? "testnet") as Network;
+  if (network !== "testnet" && network !== "mainnet") throw new SettingsError("WATCHPOST_NETWORK testnet ya da mainnet olmalı");
   const rpcRaw = str(env, "RPC_URL") ?? (network === "testnet" ? "https://soroban-testnet.stellar.org" : undefined);
   if (!rpcRaw) throw new SettingsError("Mainnet için RPC_URL zorunlu (bir Stellar RPC sağlayıcısının adresi)");
   const port = int(env, "PORT", 8787, 1, 65535);
@@ -152,8 +152,8 @@ export function loadSettings(env: NodeJS.ProcessEnv = process.env): Settings {
   if (transport !== "smtp" && transport !== "log" && transport !== "none") throw new SettingsError("MAIL_TRANSPORT smtp, log ya da none olmalı");
   if (transport === "smtp" && !smtpHost) throw new SettingsError("MAIL_TRANSPORT=smtp için SMTP_HOST zorunlu");
   const smtpPort = int(env, "SMTP_PORT", 587, 1, 65535);
-  const from = str(env, "MAIL_FROM") ?? (transport === "smtp" ? undefined : "Nöbetçi <no-reply@localhost>");
-  if (!from) throw new SettingsError('E-posta gönderimi için MAIL_FROM zorunlu (örnek: "Nöbetçi <no-reply@alanadiniz.com>")');
+  const from = str(env, "MAIL_FROM") ?? (transport === "smtp" ? undefined : "Watchpost <no-reply@localhost>");
+  if (!from) throw new SettingsError('E-posta gönderimi için MAIL_FROM zorunlu (örnek: "Watchpost <no-reply@alanadiniz.com>")');
   const payAddress = str(env, "PAYMENT_ADDRESS") ?? null;
   if (payAddress && !StrKey.isValidEd25519PublicKey(payAddress)) throw new SettingsError("PAYMENT_ADDRESS G ile başlayan geçerli bir Stellar hesap adresi olmalı");
   const assetCode = str(env, "PAYMENT_ASSET_CODE") ?? "USDC";
@@ -166,12 +166,12 @@ export function loadSettings(env: NodeJS.ProcessEnv = process.env): Settings {
     host: str(env, "HOST") ?? "127.0.0.1",
     port,
     publicUrl: url(str(env, "PUBLIC_URL") ?? `http://localhost:${port}`, "PUBLIC_URL"),
-    dbPath: str(env, "DB_PATH") ?? "data/nobetci.db",
+    dbPath: str(env, "DB_PATH") ?? "data/watchpost.db",
     pollIntervalSeconds: int(env, "POLL_INTERVAL_SECONDS", 5, 1, 300),
     startFromLedgersAgo: int(env, "START_FROM_LEDGERS_AGO", 0, 0, 100_000),
     healthAlertAfterSeconds: int(env, "HEALTH_ALERT_AFTER_SECONDS", 120, 30, 86_400),
     backup: {
-      dir: str(env, "BACKUP_DIR") ?? join(dirname(str(env, "DB_PATH") ?? "data/nobetci.db"), "backups"),
+      dir: str(env, "BACKUP_DIR") ?? join(dirname(str(env, "DB_PATH") ?? "data/watchpost.db"), "backups"),
       intervalHours: int(env, "BACKUP_INTERVAL_HOURS", 24, 0, 24 * 30),
       keep: int(env, "BACKUP_KEEP", 7, 1, 365),
     },
@@ -199,7 +199,7 @@ export function loadSettings(env: NodeJS.ProcessEnv = process.env): Settings {
     },
     requireEmailVerification: bool(env, "REQUIRE_EMAIL_VERIFICATION", true),
     operator: {
-      name: str(env, "OPERATOR_NAME") ?? "Nöbetçi",
+      name: str(env, "OPERATOR_NAME") ?? "Watchpost",
       email: str(env, "OPERATOR_EMAIL") ?? null,
       address: str(env, "OPERATOR_ADDRESS") ?? null,
       country: str(env, "OPERATOR_COUNTRY") ?? "Türkiye",

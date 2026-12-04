@@ -17,14 +17,14 @@
         {
           h: "1. Who we are",
           p: [
-            `Nöbetçi ("the service") is operated by ${o.name}${o.address ? `, ${o.address}` : ""}, ${o.country} ("we", "us"). You can reach us through ${o.contact}.`,
+            `Watchpost ("the service") is operated by ${o.name}${o.address ? `, ${o.address}` : ""}, ${o.country} ("we", "us"). You can reach us through ${o.contact}.`,
             "By creating an account or using the service you agree to these terms. If you use the service on behalf of an organisation, you confirm that you may bind it to these terms.",
           ],
         },
         {
           h: "2. What the service does",
           p: [
-            "Nöbetçi reads public data from the Stellar network about the Soroban contracts you add, checks it against the rules you set, and sends alerts to the channels you choose (email, Slack, Discord or webhooks).",
+            "Watchpost reads public data from the Stellar network about the Soroban contracts you add, checks it against the rules you set, and sends alerts to the channels you choose (email, Slack, Discord or webhooks).",
             "The service only reads public network data. It never asks for, stores or uses your secret keys, and it cannot sign, stop or reverse transactions.",
           ],
         },
@@ -89,7 +89,7 @@
         {
           h: "1. Data controller",
           p: [
-            `${o.name}${o.address ? `, ${o.address}` : ""}, ${o.country} is the data controller for personal data processed through Nöbetçi. Contact: ${o.contact}.`,
+            `${o.name}${o.address ? `, ${o.address}` : ""}, ${o.country} is the data controller for personal data processed through Watchpost. Contact: ${o.contact}.`,
             "This policy is written to meet the Turkish Personal Data Protection Law No. 6698 (KVKK) and, for users in the European Economic Area, the GDPR.",
           ],
         },
@@ -185,14 +185,14 @@
         {
           h: "1. Biz kimiz",
           p: [
-            `Nöbetçi ("hizmet"), ${o.name}${o.address ? `, ${o.address}` : ""}, ${o.country} ("biz") tarafından sunulur. Bize ${o.contact} üzerinden ulaşabilirsiniz.`,
+            `Watchpost ("hizmet"), ${o.name}${o.address ? `, ${o.address}` : ""}, ${o.country} ("biz") tarafından sunulur. Bize ${o.contact} üzerinden ulaşabilirsiniz.`,
             "Hesap oluşturarak veya hizmeti kullanarak bu şartları kabul etmiş olursunuz. Hizmeti bir kurum adına kullanıyorsanız, kurumu bu şartlarla bağlamaya yetkili olduğunuzu kabul edersiniz.",
           ],
         },
         {
           h: "2. Hizmet ne yapar",
           p: [
-            "Nöbetçi, eklediğiniz Soroban contract'ları hakkında Stellar ağındaki herkese açık verileri okur, belirlediğiniz kurallarla karşılaştırır ve seçtiğiniz kanallara (e-posta, Slack, Discord veya webhook) uyarı gönderir.",
+            "Watchpost, eklediğiniz Soroban contract'ları hakkında Stellar ağındaki herkese açık verileri okur, belirlediğiniz kurallarla karşılaştırır ve seçtiğiniz kanallara (e-posta, Slack, Discord veya webhook) uyarı gönderir.",
             "Hizmet yalnızca herkese açık ağ verisini okur. Gizli anahtarlarınızı hiçbir zaman istemez, saklamaz veya kullanmaz; işlem imzalayamaz, durduramaz ya da geri alamaz.",
           ],
         },
@@ -257,7 +257,7 @@
         {
           h: "1. Veri sorumlusu",
           p: [
-            `Nöbetçi üzerinden işlenen kişisel verilerin veri sorumlusu ${o.name}${o.address ? `, ${o.address}` : ""}, ${o.country}'dir. İletişim: ${o.contact}.`,
+            `Watchpost üzerinden işlenen kişisel verilerin veri sorumlusu ${o.name}${o.address ? `, ${o.address}` : ""}, ${o.country}'dir. İletişim: ${o.contact}.`,
             "Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) madde 10 kapsamındaki aydınlatma yükümlülüğünü ve Avrupa Ekonomik Alanı'ndaki kullanıcılar için GDPR'ı karşılamak üzere hazırlanmıştır.",
           ],
         },
@@ -345,5 +345,5 @@
     }),
   };
 
-  window.NOBETCI_LEGAL = { updated: UPDATED, en, tr };
+  window.WATCHPOST_LEGAL = { updated: UPDATED, en, tr };
 })();

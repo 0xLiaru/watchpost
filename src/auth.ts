@@ -6,7 +6,7 @@ const KEY_LEN = 64;
 export const PASSWORD_MIN = 10;
 export const PASSWORD_MAX = 200;
 export const SESSION_TTL_MS = 30 * 24 * 3600_000;
-export const SESSION_COOKIE = "nobetci_session";
+export const SESSION_COOKIE = "watchpost_session";
 
 function scryptAsync(password: string, salt: Buffer, opts: ScryptOptions = SCRYPT): Promise<Buffer> {
   return new Promise((resolve, reject) =>
@@ -41,7 +41,7 @@ export async function verifyPassword(password: string, stored: string): Promise<
 /** Zamanlama farkıyla hesap varlığının anlaşılmaması için, kullanıcı bulunamadığında da aynı maliyette işlem yapılır. */
 let dummyHash: Promise<string> | null = null;
 export async function burnPasswordCheck(password: string): Promise<void> {
-  dummyHash ??= hashPassword("nobetci-dummy-password");
+  dummyHash ??= hashPassword("watchpost-dummy-password");
   await verifyPassword(password, await dummyHash);
 }
 

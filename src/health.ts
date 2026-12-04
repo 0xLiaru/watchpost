@@ -21,7 +21,7 @@ export interface HealthMonitorOptions {
 type SystemAlert = Pick<Alert, "severity" | "title" | "detail" | "fields" | "eventId" | "at">;
 
 /**
- * Nöbetçi'nin kendisini izler. Stellar RPC'den uzun süre olay okunamazsa her kullanıcıya "izleme kesintisi" (kritik),
+ * Watchpost'un kendisini izler. Stellar RPC'den uzun süre olay okunamazsa her kullanıcıya "izleme kesintisi" (kritik),
  * düzelince "izleme yeniden çalışıyor" (bilgi) uyarısı gönderir. Sessizce durmuş bir izleme servisi kullanıcıya
  * her şey yolundaymış gibi görünür; bu sınıf bunu önler.
  */

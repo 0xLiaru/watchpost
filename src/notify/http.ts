@@ -65,7 +65,7 @@ export async function postJson(
   try {
     res = await fetch(url, {
       method: "POST",
-      headers: { "content-type": "application/json", "user-agent": "Nobetci/1.0", ...headers },
+      headers: { "content-type": "application/json", "user-agent": "Watchpost/1.0", ...headers },
       body: payload,
       signal: AbortSignal.timeout(timeoutMs),
     });

@@ -76,7 +76,7 @@ describe("billing amounts and status", () => {
     assert.equal(b.trialDays, 3);
     assert.deepEqual(b.plans, { monthly: { price: "19", days: 30 }, yearly: { price: "190", days: 365 } });
     assert.equal(b.assetIssuer, ISSUER, "Circle testnet USDC by default");
-    assert.equal(loadSettings({ NOBETCI_NETWORK: "mainnet", RPC_URL: "https://rpc.example.com" }).billing.assetIssuer, "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN");
+    assert.equal(loadSettings({ WATCHPOST_NETWORK: "mainnet", RPC_URL: "https://rpc.example.com" }).billing.assetIssuer, "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN");
     assert.throws(() => loadSettings({ PAYMENT_ADDRESS: "GABC" }), SettingsError);
     assert.throws(() => loadSettings({ PRICE_MONTHLY: "0" }), SettingsError);
     assert.throws(() => loadSettings({ PRICE_MONTHLY: "1.123456789" }), SettingsError);
@@ -281,12 +281,12 @@ describe("billing reminders", () => {
     now += DAY + 60_000;
     r.check();
     r.check();
-    assert.deepEqual(mails.map((m) => m.subject), ["Nöbetçi deneme süreniz yarın bitiyor"]);
+    assert.deepEqual(mails.map((m) => m.subject), ["Watchpost deneme süreniz yarın bitiyor"]);
     assert.ok(mails[0]!.text.includes("https://watch.example.com/billing"));
     now += DAY;
     r.check();
     r.check();
-    assert.equal(mails.at(-1)!.subject, "Nöbetçi izlemeniz duraklatıldı");
+    assert.equal(mails.at(-1)!.subject, "Watchpost izlemeniz duraklatıldı");
     assert.equal(expired, 1);
 
     // After paying, the next reminder is about renewal, three days before the end.
@@ -294,7 +294,7 @@ describe("billing reminders", () => {
     store.recordPayment(payment(inv.memo, "19"), now);
     now += 28 * DAY;
     r.check();
-    assert.equal(mails.at(-1)!.subject, "Nöbetçi aboneliğiniz 3 gün içinde bitiyor");
+    assert.equal(mails.at(-1)!.subject, "Watchpost aboneliğiniz 3 gün içinde bitiyor");
     assert.equal(mails.length, 3);
   });
 });
@@ -325,7 +325,7 @@ describe("billing API", () => {
     const call = async (method: string, path: string, body?: unknown) => {
       const res = await fetch(base + path, {
         method,
-        headers: { cookie, "x-nobetci-request": "1", "content-type": "application/json" },
+        headers: { cookie, "x-watchpost-request": "1", "content-type": "application/json" },
         body: body === undefined ? undefined : JSON.stringify(body),
       });
       const set = res.headers.get("set-cookie");
@@ -415,7 +415,7 @@ describe("billing API", () => {
       assert.deepEqual((await (await fetch(`${base}/api/meta`)).json()).billing, { enabled: false });
       const reg = await fetch(`${base}/api/auth/register`, {
         method: "POST",
-        headers: { "x-nobetci-request": "1", "content-type": "application/json" },
+        headers: { "x-watchpost-request": "1", "content-type": "application/json" },
         body: JSON.stringify({ name: "n", email: "n@example.com", acceptTerms: true, password: "correct-horse-battery" }),
       });
       const cookie = reg.headers.get("set-cookie")!.split(";")[0]!;

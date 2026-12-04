@@ -73,7 +73,7 @@ describe("rendering", () => {
     assert.deepEqual(names.slice(0, 3), ["Contract", "Rule", "Ledger"]);
     assert.ok(names.includes("Amount") && names.includes("Sender") && names.includes("Links"));
     assert.ok(e.fields[0].value.startsWith("[Vault\\_\\*]"));
-    assert.equal(e.footer.text, "Nöbetçi · mainnet");
+    assert.equal(e.footer.text, "Watchpost · mainnet");
   });
 
   it("Slack: Block Kit header, fields and a red button for critical alerts", () => {
@@ -142,10 +142,10 @@ describe("channels over real HTTP", () => {
   it("webhook: signature headers that verify", async () => {
     await new WebhookNotifier({ ...EN, url: srv.base + "/hook", secret: "s3cret", allowPrivate: true }).send(makeAlert());
     const r = srv.received.at(-1)!;
-    const ts = r.headers["x-nobetci-timestamp"] as string;
-    assert.equal(r.headers["x-nobetci-signature"], signWebhook("s3cret", ts, r.body));
-    assert.equal(r.headers["x-nobetci-event"], "alert");
-    assert.match(r.headers["user-agent"] as string, /^Nobetci\//);
+    const ts = r.headers["x-watchpost-timestamp"] as string;
+    assert.equal(r.headers["x-watchpost-signature"], signWebhook("s3cret", ts, r.body));
+    assert.equal(r.headers["x-watchpost-event"], "alert");
+    assert.match(r.headers["user-agent"] as string, /^Watchpost\//);
   });
 
   it("webhook: refuses to deliver to a private address unless allowed", async () => {

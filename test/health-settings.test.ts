@@ -87,8 +87,8 @@ describe("settings", () => {
   });
 
   it("rejects invalid values with a clear error", () => {
-    assert.throws(() => loadSettings({ NOBETCI_NETWORK: "futurenet" }), SettingsError);
-    assert.throws(() => loadSettings({ NOBETCI_NETWORK: "mainnet" }), /RPC_URL/);
+    assert.throws(() => loadSettings({ WATCHPOST_NETWORK: "futurenet" }), SettingsError);
+    assert.throws(() => loadSettings({ WATCHPOST_NETWORK: "mainnet" }), /RPC_URL/);
     assert.throws(() => loadSettings({ PORT: "70000" }), SettingsError);
     assert.throws(() => loadSettings({ HEALTH_ALERT_AFTER_SECONDS: "5" }), SettingsError);
     assert.throws(() => loadSettings({ PUBLIC_URL: "not a url" }), SettingsError);

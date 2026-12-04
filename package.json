@@ -1,5 +1,5 @@
 {
-  "name": "nobetci",
+  "name": "watchpost",
   "version": "1.0.0",
   "description": "Real-time security monitoring and alerting for Soroban smart contracts on Stellar",
   "type": "module",

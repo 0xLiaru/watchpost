@@ -8,7 +8,7 @@ FROM node:24-slim
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=8787 \
-    DB_PATH=/data/nobetci.db
+    DB_PATH=/data/watchpost.db
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY package.json ./

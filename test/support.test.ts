@@ -50,7 +50,7 @@ describe("support settings and prompt", () => {
     assert.deepEqual(m.map((x) => x.role), ["user", "assistant", "user"]);
     assert.match(m[0]!.content as string, /^Ticket language: tr\nCategory: billing\nSubject: Ödeme/);
     assert.match(m[0]!.content as string, /<customer_message>\nMerhaba\n<\/customer_message>[\s\S]*Ödedim/);
-    assert.match(m[1]!.content as string, /\[Reply from the Nöbetçi team\]\nÖdemenizi işledik/);
+    assert.match(m[1]!.content as string, /\[Reply from the Watchpost team\]\nÖdemenizi işledik/);
     assert.match(m[2]!.content as string, /^<account_summary>\nPlan status: trial\n<\/account_summary>/);
     assert.doesNotMatch(m[0]!.content as string, /account_summary/);
   });
@@ -112,7 +112,7 @@ async function setup(opts: { support?: SupportResponder | null; aiDailyLimit?: n
     return async (method: string, path: string, body?: unknown) => {
       const res = await fetch(url + path, {
         method,
-        headers: { cookie, "x-nobetci-request": "1", "content-type": "application/json" },
+        headers: { cookie, "x-watchpost-request": "1", "content-type": "application/json" },
         body: body === undefined ? undefined : JSON.stringify(body),
       });
       const set = res.headers.get("set-cookie");

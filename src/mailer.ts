@@ -60,7 +60,7 @@ export function layout(before: string[], button: { label: string; url: string },
     `<!doctype html><html><body style="margin:0;padding:24px;background:#f4f5f7">` +
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">` +
     `<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #d9dde3;border-radius:6px">` +
-    `<tr><td style="padding:20px 28px;border-bottom:1px solid #e5e8ec;font:600 16px -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1d4f91">Nöbetçi</td></tr>` +
+    `<tr><td style="padding:20px 28px;border-bottom:1px solid #e5e8ec;font:600 16px -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1d4f91">Watchpost</td></tr>` +
     `<tr><td style="padding:24px 28px;font:15px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1f2328">${para(before)}${b}${para(after)}${f}</td></tr>` +
     `</table></td></tr></table></body></html>`
   );

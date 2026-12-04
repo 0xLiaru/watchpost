@@ -22,7 +22,7 @@ class Client {
   async req(method: string, path: string, body?: unknown, headers: Record<string, string> = {}) {
     const h: Record<string, string> = { accept: "application/json", ...headers };
     if (this.cookie) h.cookie = this.cookie;
-    if (method !== "GET" && !("x-nobetci-request" in headers)) h["x-nobetci-request"] = "1";
+    if (method !== "GET" && !("x-watchpost-request" in headers)) h["x-watchpost-request"] = "1";
     if (body !== undefined) h["content-type"] = "application/json";
     const res = await fetch(this.base + path, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) });
     const set = res.headers.get("set-cookie");
@@ -116,7 +116,7 @@ describe("HTTP API", () => {
     assert.equal((await c.get("/api/me")).status, 401);
     const user = await c.register("Alice@Example.com", "tr");
     assert.equal(user.locale, "tr");
-    assert.ok(c.cookie.startsWith("nobetci_session="));
+    assert.ok(c.cookie.startsWith("watchpost_session="));
     const me = await c.get("/api/me");
     assert.equal(me.data.user.email, "alice@example.com");
 
@@ -148,7 +148,7 @@ describe("HTTP API", () => {
   it("rejects state-changing requests without the CSRF header or from another origin", async () => {
     const c = new Client(base);
     await c.register("csrf@example.com");
-    const noHeader = await c.req("POST", "/api/contracts", { address: contract() }, { "x-nobetci-request": "" });
+    const noHeader = await c.req("POST", "/api/contracts", { address: contract() }, { "x-watchpost-request": "" });
     assert.equal(noHeader.status, 403);
     const foreign = await c.req("POST", "/api/contracts", { address: contract() }, { origin: "https://evil.example" });
     assert.equal(foreign.status, 403);
@@ -280,13 +280,13 @@ describe("HTTP API", () => {
     const bytes = new Uint8Array(await res.arrayBuffer());
     assert.deepEqual([...bytes.slice(0, 3)], [0xef, 0xbb, 0xbf], "UTF-8 BOM for Excel");
     const csv = new TextDecoder().decode(bytes);
-    assert.match(res.headers.get("content-disposition")!, /nobetci-uyarilar-/);
+    assert.match(res.headers.get("content-disposition")!, /watchpost-uyarilar-/);
     assert.ok(csv.split("\r\n")[0]!.includes(";"), "Turkish CSV uses semicolons");
     assert.ok(csv.includes("'=cmd"), "formula injection is neutralised");
 
     await c.patch("/api/me", { locale: "en" });
     const en = await fetch(base + "/api/alerts.csv", { headers: { cookie: c.cookie } });
-    assert.match(en.headers.get("content-disposition")!, /nobetci-alerts-/);
+    assert.match(en.headers.get("content-disposition")!, /watchpost-alerts-/);
 
     store.markFailed(store.dueDeliveries(ch.id, Date.now() + 1e9, 10)[0]!.id, 12, "down");
     const retry = await c.post("/api/deliveries/retry", { channelId: ch.id });
@@ -305,7 +305,7 @@ describe("HTTP API", () => {
     assert.equal((await b.get("/api/me")).status, 401);
     assert.equal((await a.get("/api/me")).status, 200);
     const [notice] = mailsTo("pw@example.com");
-    assert.equal(notice?.subject, "Your Nöbetçi password was changed");
+    assert.equal(notice?.subject, "Your Watchpost password was changed");
     assert.match(notice!.text, /\/forgot-password/);
 
     assert.equal((await a.post("/api/me/delete", { password: PASSWORD })).status, 400);
@@ -328,7 +328,7 @@ describe("HTTP API", () => {
     const tokenOf = (m: MailMessage) => new URL(m.text.match(/http\S+reset-password\S+/)![0]).searchParams.get("token")!;
     assert.equal((await c.post("/api/auth/forgot", { email: "RESET@example.com" })).status, 200);
     const [first] = mailsTo(email);
-    assert.equal(first?.subject, "Nöbetçi parola sıfırlama", "mail is in the account's language");
+    assert.equal(first?.subject, "Watchpost parola sıfırlama", "mail is in the account's language");
     assert.ok(first!.text.startsWith("Merhaba Reset,"));
     assert.ok(first!.html.includes(`href="http://localhost:8787/reset-password?token=${tokenOf(first!)}"`));
     assert.equal(store.passwordResetUser("x".repeat(64)), null, "only the hash is stored");
@@ -347,7 +347,7 @@ describe("HTTP API", () => {
     assert.equal(done.data.user.id, userId);
     assert.equal((await c.get("/api/me")).status, 200, "signed in after reset");
     assert.equal((await other.get("/api/me")).status, 401, "other sessions closed");
-    assert.equal(mailsTo(email)[2]?.subject, "Nöbetçi parolanız değiştirildi");
+    assert.equal(mailsTo(email)[2]?.subject, "Watchpost parolanız değiştirildi");
     assert.equal((await c.post("/api/auth/reset", { token: tokenOf(second), password: "another-new-password" })).status, 400, "link works once");
     assert.equal((await new Client(base).post("/api/auth/login", { email, password: PASSWORD })).status, 401);
     assert.equal((await new Client(base).post("/api/auth/login", { email, password: "brand-new-password" })).status, 200);

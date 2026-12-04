@@ -59,7 +59,7 @@ export function renderDiscord(a: Alert, ctx: RenderContext): Record<string, unkn
     color: SEVERITY_COLOR[a.severity],
     fields: fields.slice(0, 25),
     timestamp: a.at.toISOString(),
-    footer: { text: `Nöbetçi · ${ctx.network}` },
+    footer: { text: `Watchpost · ${ctx.network}` },
   };
 }
 
@@ -79,7 +79,7 @@ export class DiscordNotifier implements Notifier {
   private payload(severity: Severity, embeds: unknown[]): Record<string, unknown> {
     const mention = severity === "critical" ? this.o.criticalMention : undefined;
     return {
-      username: "Nöbetçi",
+      username: "Watchpost",
       content: mention,
       // Bahsetme yalnızca açıkça yapılandırıldıysa çalışır; uyarı metnindeki @'ler kimseyi çağırmaz.
       allowed_mentions: mention ? { parse: ["everyone", "roles", "users"] } : { parse: [] },
@@ -102,7 +102,7 @@ export class DiscordNotifier implements Notifier {
       description: list.join("\n").slice(0, 4096),
       color: SEVERITY_COLOR[sev],
       timestamp: (alerts.at(-1)?.at ?? new Date()).toISOString(),
-      footer: { text: `Nöbetçi · ${this.o.network} · ${m.digestFooter}` },
+      footer: { text: `Watchpost · ${this.o.network} · ${m.digestFooter}` },
     };
     await postJson(this.o.webhookUrl, this.payload(sev, [embed]));
   }
@@ -134,7 +134,7 @@ export function renderSlack(a: Alert, ctx: RenderContext): Record<string, unknow
       })),
     });
   }
-  blocks.push({ type: "context", elements: [{ type: "mrkdwn", text: `${slackEsc(footerLine(a, ctx.locale))} · Nöbetçi · ${ctx.network}` }] });
+  blocks.push({ type: "context", elements: [{ type: "mrkdwn", text: `${slackEsc(footerLine(a, ctx.locale))} · Watchpost · ${ctx.network}` }] });
   if (links.length) {
     blocks.push({
       type: "actions",
@@ -176,7 +176,7 @@ export class SlackNotifier implements Notifier {
       blocks: [
         { type: "header", text: { type: "plain_text", text: headline, emoji: false } },
         { type: "section", text: { type: "mrkdwn", text: list.join("\n").slice(0, 2900) } },
-        { type: "context", elements: [{ type: "mrkdwn", text: `Nöbetçi · ${this.o.network} · ${m.digestFooter}` }] },
+        { type: "context", elements: [{ type: "mrkdwn", text: `Watchpost · ${this.o.network} · ${m.digestFooter}` }] },
       ],
     });
   }
@@ -211,7 +211,7 @@ export interface WebhookOptions extends RenderContext {
 
 /**
  * Uyarıyı JSON olarak POST eder (her uyarı ayrı istek; toplu gönderim yapılmaz).
- * Gizli anahtar verilirse: X-Nobetci-Signature: sha256=<hex(hmac(secret, timestamp + "." + body))>
+ * Gizli anahtar verilirse: X-Watchpost-Signature: sha256=<hex(hmac(secret, timestamp + "." + body))>
  */
 export class WebhookNotifier implements Notifier {
   readonly name = "webhook";
@@ -222,11 +222,11 @@ export class WebhookNotifier implements Notifier {
   }
   async send(a: Alert): Promise<void> {
     const body = JSON.stringify(webhookPayload(a, this.o.network, this.o.locale));
-    const headers: Record<string, string> = { "x-nobetci-event": "alert" };
+    const headers: Record<string, string> = { "x-watchpost-event": "alert" };
     if (this.o.secret) {
       const ts = Math.floor(Date.now() / 1000).toString();
-      headers["x-nobetci-timestamp"] = ts;
-      headers["x-nobetci-signature"] = signWebhook(this.o.secret, ts, body);
+      headers["x-watchpost-timestamp"] = ts;
+      headers["x-watchpost-signature"] = signWebhook(this.o.secret, ts, body);
     }
     await postJson(this.o.url, body, headers, 10_000, { blockPrivate: !this.o.allowPrivate });
   }

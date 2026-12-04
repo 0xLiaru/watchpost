@@ -129,7 +129,7 @@ describe("FAQ assistant through the API", () => {
     const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
     let cookie = "";
     const call = async (method: string, path: string, body?: unknown) => {
-      const res = await fetch(base + path, { method, headers: { cookie, "x-nobetci-request": "1", "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+      const res = await fetch(base + path, { method, headers: { cookie, "x-watchpost-request": "1", "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
       const set = res.headers.get("set-cookie");
       if (set) cookie = set.split(";")[0]!;
       return (await res.json()) as any;

@@ -18,7 +18,7 @@ export interface BackupOptions {
   onError?: (err: unknown) => void;
 }
 
-const NAME = /^nobetci-\d{8}-\d{6}\.db$/;
+const NAME = /^watchpost-\d{8}-\d{6}\.db$/;
 
 const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace("T", "-").slice(0, 15);
 
@@ -31,7 +31,7 @@ export class Backups {
   /** Bir yedek alır, eskileri siler. Yedeğin yolunu döner; hata olursa null. */
   run(now = new Date()): string | null {
     const { dir, store, log } = this.o;
-    const file = join(dir, `nobetci-${stamp(now)}.db`);
+    const file = join(dir, `watchpost-${stamp(now)}.db`);
     const tmp = `${file}.partial`;
     try {
       mkdirSync(dir, { recursive: true });

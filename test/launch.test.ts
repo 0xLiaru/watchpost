@@ -30,7 +30,7 @@ async function setup(opts: { mailer?: boolean } = {}) {
     return async (method: string, path: string, body?: unknown) => {
       const res = await fetch(url + path, {
         method,
-        headers: { cookie, "x-nobetci-request": "1", "content-type": "application/json" },
+        headers: { cookie, "x-watchpost-request": "1", "content-type": "application/json" },
         body: body === undefined ? undefined : JSON.stringify(body),
       });
       const set = res.headers.get("set-cookie");

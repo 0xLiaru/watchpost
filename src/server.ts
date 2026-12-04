@@ -207,7 +207,7 @@ export function createApp(d: AppDeps): (req: IncomingMessage, res: ServerRespons
   /** Durum değiştiren istekler yalnızca panelin kendisinden gelebilir. */
   function assertSameOrigin(ctx: Ctx): void {
     const e = t(ctx.locale).errors;
-    if (ctx.req.headers["x-nobetci-request"] !== "1") throw new UserError(403, e.forbiddenOrigin);
+    if (ctx.req.headers["x-watchpost-request"] !== "1") throw new UserError(403, e.forbiddenOrigin);
     const origin = ctx.req.headers.origin;
     if (!origin) return;
     let host = "";
@@ -1249,7 +1249,7 @@ export function createApp(d: AppDeps): (req: IncomingMessage, res: ServerRespons
       ruleType: "test",
       severity: "info",
       contractId: "system",
-      contractName: "Nöbetçi",
+      contractName: "Watchpost",
       title: m.testTitle,
       detail: m.testDetail,
       fields: [
@@ -1342,7 +1342,7 @@ export function createApp(d: AppDeps): (req: IncomingMessage, res: ServerRespons
       res,
       url,
       params: [],
-      locale: isLocale(cookies.nobetci_lang) ? cookies.nobetci_lang : localeFromHeader(req.headers["accept-language"]),
+      locale: isLocale(cookies.watchpost_lang) ? cookies.watchpost_lang : localeFromHeader(req.headers["accept-language"]),
       ip: forwarded || req.socket.remoteAddress || "unknown",
       user: null,
       sessionHash: null,

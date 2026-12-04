@@ -29,7 +29,7 @@ export interface AlertField {
 export interface Alert {
   /** Uyarının sahibi olan kullanıcı. */
   userId: number;
-  /** "rule": contract olayından; "system": Nöbetçi'nin kendi durumu (ör. RPC kesintisi). */
+  /** "rule": contract olayından; "system": Watchpost'un kendi durumu (ör. RPC kesintisi). */
   source: "rule" | "system";
   /** Kuralın veritabanı kimliği (sistem uyarılarında "system"); aynı uyarının iki kez üretilmesini önler. */
   ruleKey: string;
