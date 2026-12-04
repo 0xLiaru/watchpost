@@ -919,6 +919,22 @@ function landing(main) {
     );
   const feature = (key) => h("div", { class: "feature" }, h("h3", {}, T(`site.f_${key}`)), h("p", {}, T(`site.f_${key}_text`)));
   const step = (n) => h("li", {}, h("strong", {}, T(`site.step${n}`)), h("span", {}, T(`site.step${n}_text`)));
+  const who = (key) => h("div", { class: "feature" }, h("h3", {}, T(`site.who_${key}`)), h("p", {}, T(`site.who_${key}_text`)));
+  const exRow = (label, value, mono) => h("div", { class: "alert-demo-row" }, h("dt", {}, T(`site.${label}`)), h("dd", { class: mono ? "mono" : "" }, value));
+  const example = h(
+    "div",
+    { class: "alert-demo", role: "img", "aria-label": T("site.exampleTitle") },
+    h("div", { class: "alert-demo-head" }, h("span", { class: "badge badge-critical" }, T("site.ex_sev")), h("strong", {}, T("site.ex_title"))),
+    h(
+      "dl",
+      { class: "alert-demo-body" },
+      exRow("ex_contract", T("site.ex_contractVal")),
+      exRow("ex_rule", T("site.ex_ruleVal")),
+      exRow("ex_to", "GA3D…9KQZ", true),
+      exRow("ex_when", T("site.ex_whenVal")),
+    ),
+    h("div", { class: "alert-demo-foot muted" }, T("site.ex_link")),
+  );
   const plan = (id, price, note) =>
     h(
       "div",
@@ -936,13 +952,23 @@ function landing(main) {
     ),
     h(
       "section",
-      { class: "site-section", "aria-labelledby": "s-features" },
-      h("div", { class: "site-inner" }, h("h2", { id: "s-features" }, T("site.featuresTitle")), h("div", { class: "features" }, ["rules", "channels", "history", "readonly", "setup", "lang"].map(feature))),
+      { class: "site-section", "aria-labelledby": "s-example" },
+      h("div", { class: "site-inner example-grid" }, h("div", {}, h("h2", { id: "s-example" }, T("site.exampleTitle")), h("p", { class: "muted" }, T("site.exampleLead"))), example),
     ),
     h(
       "section",
       { class: "site-section site-section-alt", "aria-labelledby": "s-how" },
       h("div", { class: "site-inner" }, h("h2", { id: "s-how" }, T("site.howTitle")), h("ol", { class: "steps" }, [1, 2, 3].map(step))),
+    ),
+    h(
+      "section",
+      { class: "site-section", "aria-labelledby": "s-who" },
+      h("div", { class: "site-inner" }, h("h2", { id: "s-who" }, T("site.whoTitle")), h("div", { class: "features" }, ["defi", "token", "dao"].map(who))),
+    ),
+    h(
+      "section",
+      { class: "site-section site-section-alt", "aria-labelledby": "s-features" },
+      h("div", { class: "site-inner" }, h("h2", { id: "s-features" }, T("site.featuresTitle")), h("div", { class: "features" }, ["rules", "channels", "history", "readonly", "setup", "lang"].map(feature))),
     ),
     b
       ? h(
@@ -965,7 +991,7 @@ function landing(main) {
         "div",
         { class: "site-inner" },
         h("h2", { id: "s-faq" }, T("site.faqTitle")),
-        h("div", { class: "faq faq-site" }, [1, 2, 3, 4, 5].map((n) => h("details", { class: "faq-item" }, h("summary", {}, T(`site.q${n}`)), h("div", { class: "faq-answer" }, T(`site.a${n}`))))),
+        h("div", { class: "faq faq-site" }, [6, 1, 2, 3, 4, 5].map((n) => h("details", { class: "faq-item" }, h("summary", {}, T(`site.q${n}`)), h("div", { class: "faq-answer" }, T(`site.a${n}`))))),
       ),
     ),
     h("section", { class: "site-section cta-band" }, h("div", { class: "site-inner" }, h("h2", {}, T("site.ctaTitle")), cta())),
