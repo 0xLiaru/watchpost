@@ -2,8 +2,6 @@
 
 Real-time security monitoring and alerting for Soroban smart contracts on Stellar.
 
-[Türkçe özet aşağıda](#türkçe)
-
 Watchpost continuously reads the events of the contracts you watch through Stellar RPC. When it sees a large withdrawal, an admin or upgrade change, or unusual activity, it notifies you within seconds by email, on Discord or Slack, or through your own webhook. If Watchpost itself loses contact with the network, it tells you that too.
 
 Watchpost only **reads** from Stellar. It holds no keys, signs no transactions and moves no funds.
@@ -18,7 +16,6 @@ Watchpost only **reads** from Stellar. It holds no keys, signs no transactions a
 - **Notifications.** Email, Discord, Slack and signed webhooks. Each channel has its own minimum severity.
 - **Reliable delivery.** Alerts are stored first and delivered from a persistent queue, with retries, rate-limit handling and digest messages during bursts.
 - **Dashboard.** Overview, searchable alert history with CSV export, contract and rule management, channel status with test and retry.
-- **Two languages.** English and Turkish. Each user's alerts are written in their chosen language.
 - **Public site.** A landing page with features and pricing, a contact form, and terms of service, privacy policy (KVKK/GDPR) and refund policy pages filled in with the operator's details.
 - **Sign-up checks.** Accepting the terms is required; the email address is verified with a link before monitoring and payments start.
 - **Operations.** Admins get an email when monitoring stops and when it recovers; the database is backed up automatically.
@@ -134,7 +131,7 @@ A suspended account is signed out everywhere, cannot sign in or reset its passwo
 
 Every account has a **Support** page for tickets (topics: billing, account, contracts and alerts, other). Admins answer them in the Admin tab; the customer gets team replies by email.
 
-By default, a free built-in assistant replies right away: it matches the question against a Turkish/English FAQ (adding contracts, rules, email/Discord/Slack/webhooks, missed alerts, prices, paying with a memo, payments not applied, expiry, password, account deletion, export, limits) and fills in the customer's own details, such as the memo of their open payment request or the last error of a failing channel. Nothing leaves the server and it costs nothing. If nothing matches, the same answer would be repeated, or the topic needs a person (refunds, "I paid but it's not active" with no payment found, a pasted secret key, asking for a person), the ticket goes to the team. The same FAQ is shown on the Support page.
+By default, a free built-in assistant replies right away: it matches the question against a built-in FAQ (adding contracts, rules, email/Discord/Slack/webhooks, missed alerts, prices, paying with a memo, payments not applied, expiry, password, account deletion, export, limits) and fills in the customer's own details, such as the memo of their open payment request or the last error of a failing channel. Nothing leaves the server and it costs nothing. If nothing matches, the same answer would be repeated, or the topic needs a person (refunds, "I paid but it's not active" with no payment found, a pasted secret key, asking for a person), the ticket goes to the team. The same FAQ is shown on the Support page.
 
 Optionally, with `ANTHROPIC_API_KEY` set, an AI assistant (Claude, `claude-opus-5-5` by default) writes the first reply within seconds. It knows the product, the plans and prices from your settings, and a summary of that customer's account (plan, contracts, channels and their last errors, payment requests and memos). It has no tools and cannot change anything: it never applies payments, extends access or refunds. When a person is needed (a payment without a memo, a bug, a refund, an upset customer, or when it is not sure), or when the customer presses "Ask for a person", the ticket is handed to the team and every address in `ADMIN_EMAILS` gets an email with the reason. After a team reply, the AI stays out of that ticket.
 
@@ -286,45 +283,11 @@ Runs the type checker and the test suite.
 | v0.2 | Persistent delivery queue, retries, Slack, digests, outage alerts |
 | v0.3 | New dashboard: filters, search, alert details, CSV export |
 | v1.0 | Multi-user service: accounts, per-user contracts, rules and channels, English and Turkish |
-| **Now (v1.1)** | Launch (Telegram removed; email alerts instead): USDC billing, admin panel, support with FAQ/AI assistant, email verification, email alerts, landing page, contact form, legal pages, admin outage emails, automatic backups, HTTPS deployment |
+| **Now (v1.1)** | Launch (English only; Telegram removed, email alerts instead): USDC billing, admin panel, support with FAQ/AI assistant, email verification, email alerts, landing page, contact form, legal pages, admin outage emails, automatic backups, HTTPS deployment |
 | Next | Failure-rate rule from transaction results, upgrade detection without events, card payments, team accounts |
 
 ## License
 
 MIT
 
----
 
-## Türkçe
-
-Watchpost, Stellar üzerindeki Soroban contract'ları için canlı güvenlik izleme ve uyarı servisidir. İzlediğiniz contract'ların olaylarını Stellar RPC üzerinden sürekli okur; büyük bir çekim, yetki ya da kod değişikliği veya olağan dışı bir hareket gördüğünde e-posta, Discord, Slack veya webhook ile saniyeler içinde haber verir. Yalnızca okur; anahtar tutmaz, işlem imzalamaz.
-
-**Kullanım:** Hesap açın, contract adresini ekleyin (token contract'ları için hazır kurallar var), Bildirimler sayfasından bir kanal bağlayıp deneme bildirimi gönderin. Arayüz ve uyarı metinleri Türkçe ya da İngilizce olabilir; dil Ayarlar'dan değiştirilir.
-
-**Kurulum:** Node.js 22.18+ gerekir.
-
-```powershell
-npm install
-Copy-Item .env.example .env
-npm run dev
-```
-
-Ardından <http://localhost:8787> adresini açın. Docker ile çalıştırmak için yukarıdaki "Docker" bölümüne bakın.
-
-**Parola sıfırlama:** `.env` dosyasına SMTP bilgilerinizi (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`) yazın. SMTP yoksa giriş sayfasındaki "Parolanızı mı unuttunuz?" bağlantısı gizlenir. Geliştirirken `MAIL_TRANSPORT=log` ile e-postalar gönderilmeden sunucu günlüğüne yazılır.
-
-**Yönetim:** `.env` dosyasındaki `ADMIN_EMAILS` satırına kendi e-postanızı yazın (birden fazlaysa virgülle ayırın) ve sunucuyu yeniden başlatın. Bu adresle kayıt olup normal giriş sayfasından girdiğinizde "Yönetim" sekmesi görünür: hesap listesi, süre uzatma, askıya alma, eşleşmeyen ödemeleri hesaba işleme ve işlem kaydı.
-
-**Destek:** Her hesabın bir "Destek" sayfası vardır; talepleri Yönetim sekmesinden yanıtlarsınız. İlk yanıtı varsayılan olarak ücretsiz SSS asistanı verir: soruyu sık sorulan sorularla eşleştirir, kullanıcının memo'su ya da hata veren kanalı gibi bilgileri ekler; hiçbir veri dışarı çıkmaz. Eşleşme yoksa talep ekibe düşer. İsterseniz `.env` dosyasına `ANTHROPIC_API_KEY` yazarak ilk yanıtı yapay zekâya (Claude, ücretli) verdirebilirsiniz; ödeme işleme, iade ya da emin olmadığı durumlarda talebi ekibe devreder ve yöneticilere e-posta gider. Yapay zekâ hiçbir işlem yapamaz, yalnızca yanıt yazar.
-
-**Abonelik:** Yeni hesaplara 3 günlük deneme verilir; ardından Aylık Pro (19 USDC) ya da Yıllık Pro (190 USDC) Stellar üzerinden peşin ödenir. Ödemeyi açmak için `.env` dosyasına `PAYMENT_ADDRESS=G...` yazın: USDC güven hattı (trustline) olan bir Stellar hesabı olmalı. Watchpost anahtar tutmaz; bu hesaba gelen ödemeleri Horizon'dan okur ve memo ile eşleştirir. `PAYMENT_ADDRESS` yoksa ödeme sistemi kapalıdır ve herkes süresiz kullanır.
-
-**E-posta doğrulama ve e-posta uyarıları:** SMTP ayarlıysa yeni hesaplar, contract eklemeden ve ödeme yapmadan önce e-postalarına gelen bağlantıyı açar; deneme süresi doğrulamayla başlar. Bildirimler sayfasında "E-posta" kanalı da çıkar; uyarılar yalnızca hesabın kendi doğrulanmış adresine gider.
-
-**Site, iletişim ve yasal sayfalar:** Giriş yapmamış ziyaretçiler ana sayfada özellikleri ve fiyatları görür. `/contact` iletişim formu mesajları yöneticilere e-postayla gider ve Yönetim sekmesinde listelenir. `/terms`, `/privacy` (KVKK aydınlatma metni) ve `/refunds` sayfaları `.env` dosyasındaki `OPERATOR_NAME`, `OPERATOR_EMAIL`, `OPERATOR_ADDRESS`, `OPERATOR_COUNTRY` bilgileriyle doldurulur. **Bu metinler iyi bir başlangıçtır ama hukuki danışmanlık değildir; ödeme almaya başlamadan önce bir avukata kontrol ettirin.**
-
-**Yayına alma (HTTPS):** `deploy/` klasörü Watchpost'u Caddy arkasında çalıştırır; sertifikayı Caddy kendisi alır ve yeniler. Alan adınızı sunucuya yönlendirin, `deploy/.env.production.example` dosyasını `deploy/.env.production` olarak kopyalayıp doldurun ve `docker compose -f deploy/docker-compose.yml up -d --build` komutunu çalıştırın. Ayrıntılar yukarıdaki "Production deployment" bölümünde.
-
-**Yedekleme ve kesinti e-postaları:** Veritabanı varsayılan olarak günde bir kez yedeklenir, son 7 yedek saklanır (`BACKUP_INTERVAL_HOURS`, `BACKUP_KEEP`). İzleme durursa ve yeniden başlarsa ya da yedek alınamazsa `ADMIN_EMAILS` adreslerine e-posta gider. Yedekleri düzenli olarak sunucu dışına kopyalayın.
-
-**Henüz olmayanlar:** kartla ödeme, otomatik yenileme, ekip hesapları, olay yayınlamayan güncellemeleri yakalama.

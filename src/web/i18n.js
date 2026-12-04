@@ -22,6 +22,8 @@
   const en = {
     common: {
       all: "All",
+      lightTheme: "Light theme",
+      darkTheme: "Dark theme",
       cancel: "Cancel",
       close: "Close",
       copy: "Copy",
@@ -123,8 +125,8 @@
       f_readonly_text: "Watchpost only reads public network data. It never asks for secret keys and cannot move funds.",
       f_setup: "Two-minute setup",
       f_setup_text: "Paste a contract address, pick a channel and you are monitoring. No SDK, no code changes in your contract.",
-      f_lang: "Turkish and English",
-      f_lang_text: "The whole product, emails and alerts are available in Turkish and English.",
+      f_lang: "Severity levels that make sense",
+      f_lang_text: "Mark each rule as info, warning or critical, and choose the minimum level each channel receives, so the noisy stuff never wakes anyone up.",
       howTitle: "How it works",
       step1: "Add a contract",
       step1_text: "Paste the contract address (C…) and give it a name you will recognise.",
@@ -137,6 +139,7 @@
       perMonth: "month",
       perYear: "year",
       yearlyNote: "About two months free compared to monthly.",
+      bestValue: "Best value",
       plan_p1: (l) => `Up to ${l?.contracts ?? 25} contracts`,
       plan_p2: (l) => `Up to ${l?.rulesPerContract ?? 20} rules per contract`,
       plan_p3: (l) => `Up to ${l?.channels ?? 10} notification channels`,
@@ -686,6 +689,8 @@
   const tr = {
     common: {
       all: "Tümü",
+      lightTheme: "Açık tema",
+      darkTheme: "Koyu tema",
       cancel: "Vazgeç",
       close: "Kapat",
       copy: "Kopyala",
@@ -801,6 +806,7 @@
       perMonth: "ay",
       perYear: "yıl",
       yearlyNote: "Aylığa göre yaklaşık iki ay bedava.",
+      bestValue: "En avantajlı",
       plan_p1: (l) => `En fazla ${l?.contracts ?? 25} contract`,
       plan_p2: (l) => `Contract başına en fazla ${l?.rulesPerContract ?? 20} kural`,
       plan_p3: (l) => `En fazla ${l?.channels ?? 10} bildirim kanalı`,

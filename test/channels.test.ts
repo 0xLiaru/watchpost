@@ -216,10 +216,10 @@ describe("validateChannel", () => {
 
   it("editing keeps secrets that are left blank and can clear them", async () => {
     const current = stored({ config: { url: "https://example.com/a", secret: "keep-me" } });
-    const kept = await validateChannel({ name: "Renamed", config: { url: "", secret: "" } }, "en", settings, current);
+    const kept = await validateChannel({ name: "Renamed", config: { url: "", secret: "" } }, "en", { ...settings, allowPrivateWebhooks: true }, current);
     assert.deepEqual(kept.config, { url: "https://example.com/a", secret: "keep-me" });
     assert.equal(kept.name, "Renamed");
-    const cleared = await validateChannel({ clearSecret: true, config: {} }, "en", settings, current);
+    const cleared = await validateChannel({ clearSecret: true, config: {} }, "en", { ...settings, allowPrivateWebhooks: true }, current);
     assert.deepEqual(cleared.config, { url: "https://example.com/a" });
   });
 

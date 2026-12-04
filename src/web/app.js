@@ -4,7 +4,13 @@
 
 const I18N = window.WATCHPOST_I18N;
 const LANG_KEY = "watchpost.lang";
-const LOCALES = ["en", "tr"];
+const THEME_KEY = "watchpost.theme";
+/** Dark is the default; a saved choice wins. */
+function currentTheme() {
+  return localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
+}
+document.documentElement.dataset.theme = currentTheme();
+const LOCALES = ["en"];
 
 function initialLocale() {
   const saved = localStorage.getItem(LANG_KEY);
@@ -14,6 +20,9 @@ function initialLocale() {
 }
 
 let locale = initialLocale();
+// Older visits may have saved Turkish; reset the saved choice and the cookie the server reads.
+localStorage.setItem(LANG_KEY, "en");
+document.cookie = "watchpost_lang=en; Path=/; Max-Age=31536000; SameSite=Lax";
 
 /** T("alerts.title") or T("alerts.pager", 1, 50, 120): plain strings or functions returning strings. */
 function T(key, ...args) {
@@ -307,12 +316,22 @@ window.addEventListener("popstate", () => render());
 
 /* ===================== Shell ===================== */
 
-function languageSelect(onChange) {
+function themeToggle() {
+  const dark = currentTheme() === "dark";
   return h(
-    "select",
-    { class: "lang-select", "aria-label": T("common.language"), onchange: (e) => onChange(e.target.value) },
-    h("option", { value: "en", selected: locale === "en" || null }, "English"),
-    h("option", { value: "tr", selected: locale === "tr" || null }, "Türkçe"),
+    "button",
+    {
+      type: "button",
+      class: "btn btn-sm theme-toggle",
+      "aria-label": T(dark ? "common.lightTheme" : "common.darkTheme"),
+      onclick: () => {
+        const next = dark ? "light" : "dark";
+        localStorage.setItem(THEME_KEY, next);
+        document.documentElement.dataset.theme = next;
+        render();
+      },
+    },
+    T(dark ? "common.lightTheme" : "common.darkTheme"),
   );
 }
 
@@ -341,16 +360,7 @@ function shell() {
       h(
         "div",
         { class: "topbar-actions" },
-        languageSelect(async (next) => {
-          setLocale(next);
-          try {
-            const r = await api("/api/me", { method: "PATCH", body: { locale: next } });
-            state.user = r.user;
-          } catch (e) {
-            toast(e.message, true);
-          }
-          render();
-        }),
+        themeToggle(),
         h("span", { class: "user-name", title: state.user.email }, state.user.name),
         h("button", { type: "button", class: "btn btn-sm", onclick: logout }, T("auth.signOut")),
       ),
@@ -667,10 +677,7 @@ function authShell(title, lead, ...content) {
     h(
       "div",
       { class: "auth-foot" },
-      languageSelect((next) => {
-        setLocale(next);
-        render();
-      }),
+      themeToggle(),
       h("span", { class: "muted small" }, T(`network.${state.meta?.network || "testnet"}`)),
       link("/", T("site.backHome"), "small"),
       link("/contact", T("site.contact"), "small"),
@@ -855,10 +862,7 @@ function siteHeader() {
         { class: "site-nav", "aria-label": T("nav.label") },
         state.meta?.billing?.enabled ? h("a", { href: "/#pricing", class: "site-link", onclick: (e) => goToPricing(e) }, T("site.pricing")) : null,
         link("/contact", T("site.contact"), "site-link"),
-        languageSelect((next) => {
-          setLocale(next);
-          render();
-        }),
+        themeToggle(),
         state.user
           ? link("/overview", T("site.openApp"), "btn btn-primary btn-sm")
           : [link("/login", T("auth.signIn"), "btn btn-sm"), state.meta?.signupEnabled !== false ? link("/register", T("site.startTrial"), "btn btn-primary btn-sm") : null],
@@ -886,7 +890,13 @@ function siteFooter() {
     h(
       "div",
       { class: "site-inner site-foot-inner" },
-      h("span", { class: "muted small" }, `© ${new Date().getFullYear()} ${op?.name || "Watchpost"}`),
+      h(
+        "div",
+        { class: "site-foot-brand" },
+        link("/", [h("img", { src: "/assets/logo.svg", alt: "", width: 22, height: 22 }), h("span", { class: "brand-name" }, "Watchpost")], "brand"),
+        h("p", {}, T("site.eyebrow")),
+        h("p", {}, `© ${new Date().getFullYear()} ${op?.name || "Watchpost"}`),
+      ),
       h(
         "nav",
         { class: "site-foot-links", "aria-label": T("site.footerNav") },
@@ -938,8 +948,8 @@ function landing(main) {
   const plan = (id, price, note) =>
     h(
       "div",
-      { class: "plan" },
-      h("h3", {}, T(id === "yearly" ? "billing.yearlyPro" : "billing.monthlyPro")),
+      { class: id === "yearly" ? "plan plan-featured" : "plan" },
+      h("h3", {}, T(id === "yearly" ? "billing.yearlyPro" : "billing.monthlyPro"), id === "yearly" ? h("span", { class: "plan-tag" }, T("site.bestValue")) : null),
       h("p", { class: "plan-price" }, h("span", {}, price), ` ${b.assetCode}`, h("span", { class: "muted" }, ` / ${T(id === "yearly" ? "site.perYear" : "site.perMonth")}`)),
       note ? h("p", { class: "muted small" }, note) : null,
       h("ul", { class: "plan-list" }, ["p1", "p2", "p3", "p4"].map((k) => h("li", {}, T(`site.plan_${k}`, state.meta.limits)))),
@@ -3301,11 +3311,10 @@ async function settingsView(main) {
     { class: "form", novalidate: true },
     field({ label: T("auth.name"), name: "name", value: u.name, required: true, autocomplete: "name", attrs: { maxlength: 80 } }),
     field({ label: T("auth.email"), name: "email", value: u.email, required: true, attrs: { readonly: true }, hint: T("settings.emailHint") }),
-    field({ label: T("settings.language"), name: "locale", options: [["en", "English"], ["tr", "Türkçe"]], value: u.locale, required: true, hint: T("settings.languageHint") }),
     h("div", { class: "form-actions" }, h("div", { class: "form-error", role: "alert", hidden: true }), h("button", { type: "submit", class: "btn btn-primary" }, T("common.save"))),
   );
   bindSubmit(profile, async (v) => {
-    const r = await api("/api/me", { method: "PATCH", body: { name: v.name, locale: v.locale } });
+    const r = await api("/api/me", { method: "PATCH", body: { name: v.name, locale: "en" } });
     state.user = r.user;
     setLocale(r.user.locale);
     await render();

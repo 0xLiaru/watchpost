@@ -173,7 +173,7 @@ export interface ScanGroup {
 /** Stellar RPC bir getEvents isteğinde en fazla 5 filtre × 5 contract kabul eder. */
 export const CONTRACTS_PER_GROUP = 25;
 
-const SCHEMA_VERSION = 9;
+const SCHEMA_VERSION = 10;
 
 export type TicketStatus = "pending_ai" | "answered" | "needs_human" | "closed";
 export type TicketAuthor = "user" | "ai" | "admin" | "system";
@@ -519,6 +519,10 @@ export class Store {
           DELETE FROM channels WHERE type = 'telegram';
           DROP TABLE IF EXISTS telegram_links;
         `);
+      }
+      if (version < 10) {
+        // v10: the product is English only for now; emails and alerts follow the account language.
+        this.db.exec(`UPDATE users SET locale = 'en' WHERE locale <> 'en';`);
       }
       this.db.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
     });

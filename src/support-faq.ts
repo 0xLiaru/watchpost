@@ -241,9 +241,9 @@ const ENTRIES: Entry[] = [
   {
     id: "language",
     strong: ["dil", "language"],
-    question: { tr: "Dili nasıl değiştiririm?", en: "How do I change the language?" },
+    question: { tr: "Dili nasıl değiştiririm?", en: "Which languages are supported?" },
     keys: ["dil", "turkce", "ingilizce", "language", "english", "turkish"],
-    answer: (L) => pick(L, "Sağ üstteki dil menüsünden Türkçe ya da English seçebilirsiniz. Yeni uyarılar ve e-postalar da seçtiğiniz dilde gelir.", "Pick English or Türkçe from the language menu at the top right. New alerts and emails use the language you choose."),
+    answer: (L) => pick(L, "Sağ üstteki dil menüsünden Türkçe ya da English seçebilirsiniz. Yeni uyarılar ve e-postalar da seçtiğiniz dilde gelir.", "Watchpost is in English. The app, emails and alerts all use English."),
   },
   {
     id: "export",

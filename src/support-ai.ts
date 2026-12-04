@@ -62,7 +62,7 @@ export function supportSystemPrompt(settings: Settings): string {
 - Alerts appear on the Alerts page with severity (critical, warning, info), can be filtered and searched, and can be exported as CSV. Each alert links to the transaction and contract on stellar.expert.
 - Notification channels (Notifications page, up to ${settings.maxChannelsPerUser}): email (to the account's own verified address, if the server sends email), Discord webhook, Slack webhook, and a generic HTTPS webhook signed with HMAC-SHA256. Each channel has a minimum severity. "Send test" checks that a channel works. Failed deliveries are retried automatically and can be retried by hand.
 - The service reads the network every few seconds. The top bar shows whether monitoring is healthy.
-- Account: the Settings page changes name, language (English or Turkish) and password, and can delete the account. "Forgot your password?" on the sign-in page sends a reset link by email that works once for 60 minutes.
+- Account: the Settings page changes name and password, and can delete the account. "Forgot your password?" on the sign-in page sends a reset link by email that works once for 60 minutes.
 - ${billing}
 
 # How to answer
