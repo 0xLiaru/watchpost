@@ -9,7 +9,6 @@ import {
   burnPasswordCheck,
   hashPassword,
   hashToken,
-  newLinkCode,
   newSessionToken,
   normalizeEmail,
   verifyPassword,
@@ -25,7 +24,6 @@ import { DeliveryError, explorer, notifierFor, publicChannelConfig, validateChan
 import { isContractAddress, starterRules, tokenStarterRules, validateRule, type ValidRule } from "./rule-schema.ts";
 import type { Settings } from "./settings.ts";
 import { accessUntil, type AlertQuery, type Invoice, type StoredAlert, type StoredChannel, type Store, type Ticket, type TicketMessage, type TicketStatus, type User } from "./store.ts";
-import type { TelegramBot } from "./telegram-bot.ts";
 import { SEVERITY_RANK, type Alert, type Severity } from "./types.ts";
 import type { WatcherStatus } from "./watcher.ts";
 
@@ -34,7 +32,6 @@ export interface AppDeps {
   store: Store;
   outbox: Pick<Outbox, "retryFailed" | "kick">;
   watcher: { status: WatcherStatus; markRulesChanged(): void };
-  telegram: TelegramBot | null;
   /** null: e-posta yapılandırılmamış, şifre sıfırlama kapalı. */
   mailer: Mailer | null;
   /** null: ödeme sistemi kapalı (PAYMENT_ADDRESS tanımlı değil). */
@@ -158,7 +155,6 @@ export function createApp(d: AppDeps): (req: IncomingMessage, res: ServerRespons
   const loginByAccount = new RateLimiter(10, 15 * 60_000);
   const signupByIp = new RateLimiter(10, 60 * 60_000);
   const testByUser = new RateLimiter(10, 60_000);
-  const linkByUser = new RateLimiter(20, 60 * 60_000);
   const forgotByIp = new RateLimiter(10, 60 * 60_000);
   const forgotByEmail = new RateLimiter(3, 60 * 60_000);
   const resetByIp = new RateLimiter(30, 15 * 60_000);
@@ -399,7 +395,6 @@ export function createApp(d: AppDeps): (req: IncomingMessage, res: ServerRespons
       version: d.version,
       network: settings.network,
       signupEnabled: settings.allowSignup,
-      telegram: { enabled: Boolean(d.telegram?.username), username: d.telegram?.username ?? null },
       limits: {
         contracts: settings.maxContractsPerUser,
         rulesPerContract: settings.maxRulesPerContract,
@@ -777,7 +772,6 @@ export function createApp(d: AppDeps): (req: IncomingMessage, res: ServerRespons
       failingChannels: stats
         .filter((s) => s.failed > 0)
         .map((s) => ({ name: channels.find((c) => c.id === s.channelId)?.name ?? `#${s.channelId}`, lastError: s.lastError ? s.lastError.slice(0, 200) : null })),
-      telegramBot: Boolean(d.telegram?.username),
       serviceHealthy: isHealthy(d.watcher.status, settings.pollIntervalSeconds),
     };
   }
@@ -1274,20 +1268,6 @@ export function createApp(d: AppDeps): (req: IncomingMessage, res: ServerRespons
       const msg = err instanceof DeliveryError || err instanceof Error ? err.message : String(err);
       json(ctx, 502, { ok: false, error: msg });
     }
-  });
-
-  route("POST", "/api/telegram/link", (ctx) => {
-    const user = requireUser(ctx);
-    if (!d.telegram?.username) throw new UserError(400, t(ctx.locale).errors.telegramUnavailable);
-    if (store.countChannels(user.id) >= settings.maxChannelsPerUser) {
-      throw new UserError(403, t(ctx.locale).errors.channelLimit(settings.maxChannelsPerUser));
-    }
-    limited(ctx, linkByUser, String(user.id));
-    linkByUser.hit(String(user.id));
-    const code = newLinkCode();
-    const expiresAt = Date.now() + 15 * 60_000;
-    store.createTelegramLink(code, user.id, expiresAt);
-    json(ctx, 201, { code, expiresAt: new Date(expiresAt).toISOString(), urls: d.telegram.linkUrls(code) });
   });
 
   // Uyarılar

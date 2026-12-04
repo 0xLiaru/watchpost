@@ -19,7 +19,6 @@ async function setup(opts: { mailer?: boolean } = {}) {
     store,
     outbox: new Outbox(store, spyFactory().factory, silentLog),
     watcher: { status, markRulesChanged() {} },
-    telegram: null,
     mailer: opts.mailer === false ? null : { send: async (m) => void mails.push(m) },
     payments: null,
     log: silentLog,

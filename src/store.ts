@@ -82,8 +82,8 @@ export interface StoredContract {
   rules: StoredRule[];
 }
 
-export type ChannelType = "telegram" | "discord" | "slack" | "webhook" | "email";
-export const CHANNEL_TYPES: ChannelType[] = ["telegram", "discord", "slack", "webhook", "email"];
+export type ChannelType = "discord" | "slack" | "webhook" | "email";
+export const CHANNEL_TYPES: ChannelType[] = ["email", "discord", "slack", "webhook"];
 
 export interface StoredChannel {
   id: number;
@@ -173,7 +173,7 @@ export interface ScanGroup {
 /** Stellar RPC bir getEvents isteğinde en fazla 5 filtre × 5 contract kabul eder. */
 export const CONTRACTS_PER_GROUP = 25;
 
-const SCHEMA_VERSION = 8;
+const SCHEMA_VERSION = 9;
 
 export type TicketStatus = "pending_ai" | "answered" | "needs_human" | "closed";
 export type TicketAuthor = "user" | "ai" | "admin" | "system";
@@ -513,6 +513,13 @@ export class Store {
           );
         `);
       }
+      if (version < 9) {
+        // v9: Telegram desteği kaldırıldı; eski Telegram kanalları (ve bekleyen teslimatları) silinir.
+        this.db.exec(`
+          DELETE FROM channels WHERE type = 'telegram';
+          DROP TABLE IF EXISTS telegram_links;
+        `);
+      }
       this.db.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
     });
   }
@@ -743,7 +750,6 @@ export class Store {
 
   purgeExpired(now = Date.now()): void {
     this.db.prepare("DELETE FROM sessions WHERE expires_at <= ?").run(now);
-    this.db.prepare("DELETE FROM telegram_links WHERE expires_at <= ?").run(now);
     this.db.prepare("DELETE FROM password_resets WHERE expires_at <= ?").run(now);
   }
 
@@ -1463,24 +1469,6 @@ export class Store {
 
   setState(key: string, value: string): void {
     this.db.prepare("INSERT INTO state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(key, value);
-  }
-
-  // Telegram bağlantı kodları
-
-  createTelegramLink(code: string, userId: number, expiresAt: number): void {
-    this.db.prepare("INSERT INTO telegram_links (code, user_id, expires_at) VALUES (?, ?, ?)").run(code, userId, expiresAt);
-  }
-
-  /** Kodu tek kullanımlık olarak tüketir; geçerliyse kullanıcı kimliğini döner. */
-  consumeTelegramLink(code: string, now = Date.now()): number | null {
-    return this.tx(() => {
-      const row = this.db.prepare("SELECT user_id, expires_at FROM telegram_links WHERE code = ?").get(code) as
-        | { user_id: number; expires_at: number }
-        | undefined;
-      if (!row) return null;
-      this.db.prepare("DELETE FROM telegram_links WHERE code = ?").run(code);
-      return row.expires_at > now ? row.user_id : null;
-    });
   }
 
   // Uyarılar

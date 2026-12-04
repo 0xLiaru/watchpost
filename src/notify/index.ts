@@ -3,7 +3,7 @@ import type { Settings } from "../settings.ts";
 import { CHANNEL_TYPES, type ChannelType, type StoredChannel } from "../store.ts";
 import { SEVERITY_RANK, type Severity } from "../types.ts";
 import type { Mailer } from "../mailer.ts";
-import { DiscordNotifier, SlackNotifier, TelegramNotifier, WebhookNotifier, type Notifier } from "./channels.ts";
+import { DiscordNotifier, SlackNotifier, WebhookNotifier, type Notifier } from "./channels.ts";
 import { EmailNotifier } from "./email.ts";
 import { pointsToPrivateNetwork } from "./http.ts";
 
@@ -34,7 +34,7 @@ const str = (v: unknown): string => (typeof v === "string" ? v.trim() : typeof v
 export async function validateChannel(
   input: unknown,
   locale: Locale,
-  settings: Pick<Settings, "telegramBotToken" | "allowPrivateWebhooks">,
+  settings: Pick<Settings, "allowPrivateWebhooks">,
   current?: StoredChannel,
   /** E-posta kanalı için: sunucuda e-posta gönderimi var mı ve hesabın (doğrulanmış) adresi. */
   account?: { mailer: boolean; email: string; verified: boolean },
@@ -57,17 +57,6 @@ export async function validateChannel(
   const config: Record<string, string> = {};
 
   switch (type) {
-    case "telegram": {
-      if (!settings.telegramBotToken) throw new UserError(400, e.telegramUnavailable, "type");
-      const chatId = keep("chatId");
-      if (!/^-?\d{1,20}$/.test(chatId)) throw new UserError(400, e.telegramChatInvalid, "chatId");
-      config.chatId = chatId;
-      const thread = c.threadId === undefined ? (prev.threadId ?? "") : str(c.threadId);
-      if (thread && !/^\d{1,12}$/.test(thread)) throw new UserError(400, e.telegramThreadInvalid, "threadId");
-      if (thread) config.threadId = thread;
-      if (prev.chatTitle && prev.chatId === chatId) config.chatTitle = prev.chatTitle;
-      break;
-    }
     case "discord": {
       const url = keep("webhookUrl");
       if (!/^https:\/\/(?:(?:canary|ptb)\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(url)) {
@@ -127,8 +116,6 @@ function mask(value: string, visible = 4): string {
 export function publicChannelConfig(ch: StoredChannel): Record<string, string | boolean> {
   const c = ch.config;
   switch (ch.type) {
-    case "telegram":
-      return { chatId: c.chatId ?? "", threadId: c.threadId ?? "", chatTitle: c.chatTitle ?? "" };
     case "discord": {
       const m = /webhooks\/(\d+)\/([\w-]+)$/.exec(c.webhookUrl ?? "");
       return { target: m ? `discord.com/api/webhooks/${m[1]}/${mask(m[2] ?? "")}` : "", criticalMention: c.criticalMention ?? "" };
@@ -156,21 +143,12 @@ export function publicChannelConfig(ch: StoredChannel): Record<string, string | 
 export function notifierFor(
   ch: StoredChannel,
   locale: Locale,
-  settings: Pick<Settings, "network" | "telegramBotToken" | "telegramApiBase" | "allowPrivateWebhooks" | "publicUrl">,
+  settings: Pick<Settings, "network" | "allowPrivateWebhooks" | "publicUrl">,
   mailer: Mailer | null = null,
 ): Notifier {
   const ctx = { network: settings.network, locale };
   const c = ch.config;
   switch (ch.type) {
-    case "telegram":
-      if (!settings.telegramBotToken) throw new Error("telegram bot is not configured");
-      return new TelegramNotifier({
-        ...ctx,
-        botToken: settings.telegramBotToken,
-        apiBase: settings.telegramApiBase,
-        chatId: c.chatId ?? "",
-        threadId: c.threadId || undefined,
-      });
     case "discord":
       return new DiscordNotifier({ ...ctx, webhookUrl: c.webhookUrl ?? "", criticalMention: c.criticalMention || undefined });
     case "slack":

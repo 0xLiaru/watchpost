@@ -15,7 +15,6 @@ import { StellarRpc } from "./rpc.ts";
 import { startServer } from "./server.ts";
 import { SettingsError, loadSettings } from "./settings.ts";
 import { Store } from "./store.ts";
-import { TelegramBot } from "./telegram-bot.ts";
 import { Watcher } from "./watcher.ts";
 
 const VERSION = (JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string }).version;
@@ -70,18 +69,6 @@ async function main(): Promise<void> {
     log,
   });
 
-  let telegram: TelegramBot | null = null;
-  if (settings.telegramBotToken) {
-    telegram = new TelegramBot({ token: settings.telegramBotToken, apiBase: settings.telegramApiBase, store, log });
-    try {
-      log.info(`Telegram botu: @${await telegram.init()}`);
-    } catch (e) {
-      log.error("Telegram botu başlatılamadı; Telegram kanalları kullanılamayacak. TELEGRAM_BOT_TOKEN değerini kontrol edin.", e);
-      telegram = null;
-    }
-  } else {
-    log.warn("TELEGRAM_BOT_TOKEN tanımlı değil; kullanıcılar Telegram kanalı ekleyemez (Discord, Slack ve webhook çalışır).");
-  }
 
   if (settings.mail.transport === "none") log.warn("SMTP_HOST tanımlı değil; şifre sıfırlama e-postası gönderilemez (giriş sayfasında bağlantı gizlenir).");
   else if (settings.mail.transport === "log") log.warn("MAIL_TRANSPORT=log: e-postalar gönderilmez, sunucu günlüğüne yazılır (yalnızca geliştirme için).");
@@ -139,7 +126,7 @@ async function main(): Promise<void> {
         ? "Destek: ilk yanıtları ücretsiz SSS asistanı veriyor"
         : "Destek: otomatik yanıt kapalı, talepler doğrudan ekibe",
   );
-  const server = await startServer({ settings, store, outbox, watcher, telegram, mailer, payments, support, supportMode, log, version: VERSION });
+  const server = await startServer({ settings, store, outbox, watcher, mailer, payments, support, supportMode, log, version: VERSION });
   log.info(`Nöbetçi ${VERSION} · ağ: ${settings.network} · ${store.countUsers()} hesap`);
   log.info(`Panel: ${settings.publicUrl} (dinlenen adres ${settings.host}:${settings.port})`);
 
@@ -188,7 +175,6 @@ async function main(): Promise<void> {
   await Promise.all([
     watcher.run(settings.pollIntervalSeconds * 1000, stop.signal),
     outbox.run(5_000, stop.signal),
-    telegram ? telegram.run(stop.signal) : Promise.resolve(),
     payments ? payments.run(10_000, stop.signal) : Promise.resolve(),
   ]);
 

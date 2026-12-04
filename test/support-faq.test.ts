@@ -23,7 +23,6 @@ const facts = (over: Partial<SupportFacts> = {}): SupportFacts => ({
   channels: 1,
   maxChannels: 10,
   failingChannels: [],
-  telegramBot: true,
   serviceHealthy: true,
   ...over,
 });
@@ -41,9 +40,7 @@ describe("FAQ assistant", () => {
 
   it("matches common questions in Turkish and English", () => {
     const top = (q: string) => matchFaq(q)[0]?.id;
-    assert.equal(top("Telegram bildirimlerini nasıl bağlarım?"), "telegram");
-    assert.equal(top("How do I connect Telegram?"), "telegram");
-    assert.equal(top("Telegram bildirimi gelmiyor"), "no_alerts");
+    assert.equal(top("Bildirim gelmiyor"), "no_alerts");
     assert.equal(top("nasıl ödeme yaparım usdc ile"), "how_to_pay");
     assert.equal(top("I paid but my plan is not active"), "paid_issue");
     assert.equal(top("şifremi unuttum"), "password");
@@ -86,9 +83,9 @@ describe("FAQ assistant", () => {
     assert.equal(unknown.needsHuman, true);
     assert.equal(unknown.reason, "No FAQ answer matched");
 
-    const first = await ask("Telegram'ı nasıl bağlarım?");
-    const again = await ask("Telegram yine bağlanmadı", facts(), "tr", [
-      { author: "user", body: "Telegram'ı nasıl bağlarım?" },
+    const first = await ask("Bildirim gelmiyor");
+    const again = await ask("Bildirim hâlâ gelmiyor", facts(), "tr", [
+      { author: "user", body: "Bildirim gelmiyor" },
       { author: "ai", body: first.reply },
     ]);
     assert.equal(again.needsHuman, true);
@@ -122,7 +119,6 @@ describe("FAQ assistant through the API", () => {
       store,
       outbox: new Outbox(store, spyFactory().factory, silentLog),
       watcher: { status, markRulesChanged() {} },
-      telegram: null,
       mailer: null,
       payments: { status: { lastCheckAt: null, lastError: null }, poll: async () => 0 },
       support: createFaqResponder(),
@@ -143,9 +139,7 @@ describe("FAQ assistant through the API", () => {
       const inv = (await call("POST", "/api/billing/invoices", { plan: "monthly" })).invoice;
       const meta = await call("GET", "/api/support");
       assert.equal(meta.assistant, "faq");
-      assert.ok(meta.faq.some((q: { question: string }) => /Telegram/.test(q.question)));
-      // Telegram bot is not configured in this server, so the FAQ says so.
-      assert.match(meta.faq.find((q: { id: string }) => q.id === "telegram").answer, /henüz kurulmamış/);
+      assert.equal(meta.faq.some((q: { question: string; answer: string }) => /Telegram/.test(q.question + q.answer)), false, "Telegram is gone");
 
       const created = await call("POST", "/api/support/tickets", { category: "billing", subject: "Ödeme", message: "Nasıl ödeme yaparım?" });
       let tk = created.ticket;

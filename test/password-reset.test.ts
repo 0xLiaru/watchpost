@@ -103,7 +103,6 @@ describe("mail settings", () => {
       store,
       outbox: new Outbox(store, spyFactory().factory, silentLog),
       watcher: { status, markRulesChanged() {} },
-      telegram: null,
       mailer: null,
       payments: null,
       log: silentLog,

@@ -102,7 +102,6 @@ describe("admin API", () => {
       store,
       outbox: new Outbox(store, spyFactory().factory, silentLog),
       watcher: { status, markRulesChanged: () => void rulesChanged++ },
-      telegram: null,
       mailer: null,
       payments: { status: { lastCheckAt: null, lastError: null }, poll: async () => 0 },
       log: silentLog,

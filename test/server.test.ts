@@ -7,7 +7,6 @@ import type { MailMessage } from "../src/mailer.ts";
 import { Outbox } from "../src/notify/index.ts";
 import { startServer } from "../src/server.ts";
 import { Store } from "../src/store.ts";
-import { TelegramBot } from "../src/telegram-bot.ts";
 import type { WatcherStatus } from "../src/watcher.ts";
 import { contract, makeAlert, silentLog, spyFactory, testSettings } from "./helpers.ts";
 
@@ -48,32 +47,13 @@ class Client {
   }
 }
 
-/** Fake Telegram Bot API. */
-function fakeTelegram() {
-  const calls: { method: string; body: any }[] = [];
-  const server: Server = createServer((req, res) => {
-    let body = "";
-    req.on("data", (c) => (body += c));
-    req.on("end", () => {
-      const method = (req.url ?? "").split("/").pop()!;
-      calls.push({ method, body: body ? JSON.parse(body) : {} });
-      const result = method === "getMe" ? { username: "nobetci_test_bot" } : { message_id: 1 };
-      res.writeHead(200, { "content-type": "application/json" });
-      res.end(JSON.stringify({ ok: true, result }));
-    });
-  });
-  return { server, calls };
-}
-
 describe("HTTP API", () => {
   let server: Server;
   let base = "";
   let store: Store;
   let rulesChanged = 0;
-  let bot: TelegramBot;
   const mails: MailMessage[] = [];
   const mailsTo = (to: string) => mails.filter((m) => m.to === to);
-  const tg = fakeTelegram();
   const status: WatcherStatus = {
     startedAt: new Date().toISOString(),
     lastPollAt: null,
@@ -86,19 +66,14 @@ describe("HTTP API", () => {
   };
 
   before(async () => {
-    await new Promise<void>((r) => tg.server.listen(0, "127.0.0.1", () => r()));
-    const tgBase = `http://127.0.0.1:${(tg.server.address() as AddressInfo).port}`;
     store = new Store(":memory:");
-    const settings = testSettings({ port: 0, allowPrivateWebhooks: true, telegramBotToken: "1:T", telegramApiBase: tgBase, maxContractsPerUser: 2, requireEmailVerification: false });
-    bot = new TelegramBot({ token: "1:T", apiBase: tgBase, store, log: silentLog });
-    await bot.init();
+    const settings = testSettings({ port: 0, allowPrivateWebhooks: true, maxContractsPerUser: 2, requireEmailVerification: false });
     const outbox = new Outbox(store, spyFactory().factory, silentLog);
     server = await startServer({
       settings,
       store,
       outbox,
       watcher: { status, markRulesChanged: () => rulesChanged++ },
-      telegram: bot,
       mailer: { send: async (m) => void mails.push(m) },
       payments: null,
       log: silentLog,
@@ -110,7 +85,6 @@ describe("HTTP API", () => {
   after(() => {
     server.closeAllConnections();
     server.close();
-    tg.server.close();
   });
 
   it("serves the app shell, assets and health with security headers", async () => {
@@ -132,7 +106,8 @@ describe("HTTP API", () => {
     assert.equal(health.status, 200);
     assert.equal(health.data.ok, true);
     const meta = await c.get("/api/meta");
-    assert.deepEqual(meta.data.telegram, { enabled: true, username: "nobetci_test_bot" });
+    assert.equal(meta.data.telegram, undefined);
+    assert.equal(meta.data.emailAlerts, true);
     assert.equal(meta.data.passwordReset, true);
   });
 
@@ -283,28 +258,6 @@ describe("HTTP API", () => {
     }
   });
 
-  it("Telegram: link code connects a chat to the right account", async () => {
-    const c = new Client(base);
-    const user = await c.register("tg@example.com", "tr");
-    const link = await c.post("/api/telegram/link");
-    assert.equal(link.status, 201);
-    assert.equal(link.data.urls.chat, `https://t.me/nobetci_test_bot?start=${link.data.code}`);
-
-    await bot.handle({ update_id: 1, message: { message_id: 1, chat: { id: -1001, type: "supergroup", title: "Security" }, text: `/start@nobetci_test_bot ${link.data.code}` } });
-    const channels = (await c.get("/api/channels")).data.items;
-    assert.equal(channels.length, 1);
-    assert.equal(channels[0].type, "telegram");
-    assert.equal(channels[0].config.chatId, "-1001");
-    assert.equal(channels[0].config.chatTitle, "Security");
-    assert.match(tg.calls.at(-1)!.body.text, /tg@example\.com/);
-    assert.match(tg.calls.at(-1)!.body.text, /bağlandı/, "the reply uses the account's language");
-
-    const reused = tg.calls.length;
-    await bot.handle({ update_id: 2, message: { message_id: 2, chat: { id: 5, type: "private", first_name: "Eve" }, from: { language_code: "en" }, text: `/start ${link.data.code}` } });
-    assert.match(tg.calls.at(-1)!.body.text, /invalid or has expired/, "codes work only once");
-    assert.equal(tg.calls.length, reused + 1);
-    assert.equal(store.listChannels(user.id).length, 1);
-  });
 
   it("alerts: list, filter, detail with links, CSV per language, retry", async () => {
     const c = new Client(base);
@@ -408,9 +361,12 @@ describe("HTTP API", () => {
 
   it("rate limits sign-ups and repeated failed sign-ins", async () => {
     const c = new Client(base);
-    // Earlier tests in this suite already created 10 accounts from this address.
-    const signup = await c.post("/api/auth/register", { name: "x", email: "limit@example.com", acceptTerms: true, password: PASSWORD });
-    assert.equal(signup.status, 429);
+    // Earlier tests in this suite already created accounts from this address; the limit is 10 per window.
+    let signupStatus = 0;
+    for (let i = 0; i < 11 && signupStatus !== 429; i++) {
+      signupStatus = (await c.post("/api/auth/register", { name: "x", email: `limit${i}@example.com`, acceptTerms: true, password: PASSWORD })).status;
+    }
+    assert.equal(signupStatus, 429);
     let last = 0;
     for (let i = 0; i < 11; i++) last = (await c.post("/api/auth/login", { email: "alice@example.com", password: "wrong-password" })).status;
     assert.equal(last, 429);

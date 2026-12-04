@@ -8,7 +8,6 @@ import {
   SEVERITY_COLOR,
   DiscordNotifier,
   SlackNotifier,
-  TelegramNotifier,
   WebhookNotifier,
   formatDuration,
   isPrivateAddress,
@@ -17,8 +16,6 @@ import {
   publicChannelConfig,
   renderDiscord,
   renderSlack,
-  renderTelegram,
-  renderTelegramDigest,
   signWebhook,
   validateChannel,
   webhookPayload,
@@ -64,34 +61,8 @@ const EN = { network: "testnet" as const, locale: "en" as const };
 const TR = { network: "testnet" as const, locale: "tr" as const };
 
 describe("rendering", () => {
-  it("Telegram: HTML escaping, address links, buttons, in both languages", () => {
-    const a = makeAlert({ contractName: "Vault <script>", title: "Large & transfer" });
-    const m = renderTelegram(a, EN);
-    assert.match(m.text, /^<b>CRITICAL · Large &amp; transfer<\/b>/);
-    assert.ok(m.text.includes("Vault &lt;script&gt;"));
-    assert.ok(!m.text.includes("<script>"));
-    const addr = a.fields[1]!.value;
-    assert.ok(m.text.includes(`<a href="https://stellar.expert/explorer/testnet/account/${addr}">${addr.slice(0, 4)}…`));
-    const buttons = (m.reply_markup as any).inline_keyboard[0];
-    assert.deepEqual(buttons.map((b: any) => b.text), ["View transaction", "Contract"]);
-    assert.match(buttons[1].url, /\/contract\/C/);
-    assert.match(renderTelegram(a, TR).text, /^<b>KRİTİK · /);
-  });
 
-  it("Telegram: no contract button for system alerts, never longer than 4096 characters", () => {
-    const sys = renderTelegram(makeAlert({ source: "system", txHash: null, ledger: null, contractName: "Nöbetçi" }), EN);
-    assert.equal(sys.reply_markup, undefined);
-    const long = renderTelegram(makeAlert({ fields: [{ label: "Value", value: "x".repeat(10_000) }] }), EN);
-    assert.ok(long.text.length <= 4096);
-  });
 
-  it("Telegram digest: headline, critical count, first 15 alerts and the remainder", () => {
-    const alerts = Array.from({ length: 20 }, (_, i) => makeAlert({ severity: i < 3 ? "critical" : "warning" }));
-    const en = renderTelegramDigest(alerts, EN);
-    assert.match(en, /20 new alerts \(3 critical\)/);
-    assert.match(en, /…and 5 more/);
-    assert.match(renderTelegramDigest(alerts, TR), /20 yeni uyarı \(3 kritik\)/);
-  });
 
   it("Discord: colour, fields, links, markdown escaping", () => {
     const e = renderDiscord(makeAlert({ severity: "warning", contractName: "Vault_*" }), { network: "mainnet", locale: "en" }) as any;
@@ -141,36 +112,8 @@ describe("channels over real HTTP", () => {
   before(() => srv.start());
   after(() => srv.stop());
 
-  it("Telegram: correct endpoint, HTML mode, info alerts are silent", async () => {
-    const tg = new TelegramNotifier({ ...EN, botToken: "123:ABC", chatId: "-100", threadId: "7", apiBase: srv.base });
-    await tg.send(makeAlert({ severity: "info" }));
-    assert.equal(srv.received.at(-1)!.path, "/bot123:ABC/sendMessage");
-    const b = srv.last();
-    assert.equal(b.parse_mode, "HTML");
-    assert.equal(b.chat_id, "-100");
-    assert.equal(b.message_thread_id, 7);
-    assert.equal(b.disable_notification, true);
-    await tg.send(makeAlert({ severity: "critical" }));
-    assert.equal(srv.last().disable_notification, false);
-  });
 
-  it("Telegram 429: reads retry_after and never leaks the token", async () => {
-    srv.responses.push({ status: 429, body: { ok: false, description: "Too Many Requests: retry after 17", parameters: { retry_after: 17 } } });
-    const tg = new TelegramNotifier({ ...EN, botToken: "999:SECRET", chatId: "1", apiBase: srv.base });
-    const err = await tg.send(makeAlert()).catch((e) => e);
-    assert.ok(err instanceof DeliveryError);
-    assert.equal(err.retryable, true);
-    assert.equal(err.retryAfterMs, 17_000);
-    assert.ok(!err.message.includes("SECRET"));
-  });
 
-  it("Telegram 401 is permanent", async () => {
-    srv.responses.push({ status: 401, body: { ok: false, description: "Unauthorized" } });
-    const tg = new TelegramNotifier({ ...EN, botToken: "x", chatId: "1", apiBase: srv.base });
-    const err = await tg.send(makeAlert()).catch((e) => e);
-    assert.equal(err.retryable, false);
-    assert.equal(err.message, "HTTP 401: Unauthorized");
-  });
 
   it("Discord: mention only on critical alerts; digest headline", async () => {
     const d = new DiscordNotifier({ ...EN, webhookUrl: srv.base + "/discord", criticalMention: "<@&55>" });
@@ -222,7 +165,7 @@ describe("channels over real HTTP", () => {
 });
 
 describe("validateChannel", () => {
-  const settings = { telegramBotToken: "t", allowPrivateWebhooks: false };
+  const settings = { allowPrivateWebhooks: false };
   const field = async (p: Promise<unknown>) => {
     const e = await p.catch((x) => x);
     assert.ok(e instanceof UserError, String(e));
@@ -247,8 +190,6 @@ describe("validateChannel", () => {
     assert.equal(d.minSeverity, "info");
     const s = await validateChannel({ type: "slack", name: "Ops", minSeverity: "critical", config: { webhookUrl: "https://hooks.slack.com/services/T/B/x" } }, "en", settings);
     assert.equal(s.minSeverity, "critical");
-    const tg = await validateChannel({ type: "telegram", config: { chatId: "-1001234", threadId: "5" } }, "en", settings);
-    assert.deepEqual(tg.config, { chatId: "-1001234", threadId: "5" });
   });
 
   it("rejects malformed targets with the offending field", async () => {
@@ -256,8 +197,7 @@ describe("validateChannel", () => {
     assert.equal(await field(validateChannel({ type: "discord", config: { webhookUrl: "https://evil.example/api/webhooks/1/x" } }, "en", settings)), "webhookUrl");
     assert.equal(await field(validateChannel({ type: "discord", config: { webhookUrl: "https://discord.com/api/webhooks/1/x", criticalMention: "hi" } }, "en", settings)), "criticalMention");
     assert.equal(await field(validateChannel({ type: "slack", config: { webhookUrl: "https://hooks.slack.com.evil/x" } }, "en", settings)), "webhookUrl");
-    assert.equal(await field(validateChannel({ type: "telegram", config: { chatId: "@group" } }, "en", settings)), "chatId");
-    assert.equal(await field(validateChannel({ type: "telegram", config: { chatId: "1" } }, "en", { ...settings, telegramBotToken: null })), "type");
+    assert.equal(await field(validateChannel({ type: "telegram", config: { chatId: "1" } }, "en", settings)), "type", "Telegram is no longer supported");
     assert.equal(await field(validateChannel({ type: "webhook", config: { url: "http://example.com/x" } }, "en", settings)), "url");
     assert.equal(await field(validateChannel({ type: "webhook", config: { url: "https://user:pw@example.com/x" } }, "en", settings)), "url");
     assert.equal(await field(validateChannel({ type: "webhook", minSeverity: "loud", config: { url: "https://example.com/x" } }, "en", settings)), "minSeverity");

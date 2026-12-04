@@ -58,7 +58,7 @@ describe("support settings and prompt", () => {
 
 describe("Claude responder", () => {
   const settings = testSettings();
-  const req: SupportRequest = { locale: "en", subject: "Hi", category: "other", account: "x", history: [{ author: "user", body: "How do I add Telegram?" }] };
+  const req: SupportRequest = { locale: "en", subject: "Hi", category: "other", account: "x", history: [{ author: "user", body: "How do I add Slack?" }] };
   const fake = (response: object) => {
     const calls: Record<string, unknown>[] = [];
     const client = { beta: { messages: { create: async (p: Record<string, unknown>) => (calls.push(p), response) } } };
@@ -68,9 +68,9 @@ describe("Claude responder", () => {
   it("sends structured-output requests with refusal fallbacks and parses the answer", async () => {
     const { calls, responder } = fake({
       stop_reason: "end_turn",
-      content: [{ type: "text", text: JSON.stringify({ reply: "Open Notifications and pick Telegram.", needs_human: false, reason: "" }) }],
+      content: [{ type: "text", text: JSON.stringify({ reply: "Open Notifications and pick Slack.", needs_human: false, reason: "" }) }],
     });
-    assert.deepEqual(await responder(req), { reply: "Open Notifications and pick Telegram.", needsHuman: false, reason: "" });
+    assert.deepEqual(await responder(req), { reply: "Open Notifications and pick Slack.", needsHuman: false, reason: "" });
     const p = calls[0]!;
     assert.equal(p.model, "claude-opus-5-5");
     assert.equal(p.fallbacks, "default");
@@ -100,7 +100,6 @@ async function setup(opts: { support?: SupportResponder | null; aiDailyLimit?: n
     store,
     outbox: new Outbox(store, spyFactory().factory, silentLog),
     watcher: { status, markRulesChanged() {} },
-    telegram: null,
     mailer: { send: async (m) => void mails.push(m) },
     payments: null,
     support: opts.support ?? null,
@@ -143,7 +142,7 @@ describe("support API", () => {
   it("AI answers first, hands over when needed, then the team takes over", async () => {
     const seen: SupportRequest[] = [];
     const answers: SupportAnswer[] = [
-      { reply: "Open Notifications, choose Telegram and press Connect.", needsHuman: false, reason: "" },
+      { reply: "Open Notifications, choose Slack and paste the webhook URL.", needsHuman: false, reason: "" },
       { reply: "I've passed this to the team; they'll email you.", needsHuman: true, reason: "Payment sent without memo" },
     ];
     const t = await setup({ support: async (req) => (seen.push(req), answers.shift()!) });
@@ -156,7 +155,7 @@ describe("support API", () => {
       assert.equal((await user("POST", "/api/support/tickets", { category: "technical", subject: "Hi", message: "x" })).data.field, "subject");
       assert.equal((await user("POST", "/api/support/tickets", { category: "technical", subject: "Hello", message: " " })).data.field, "message");
 
-      const created = await user("POST", "/api/support/tickets", { category: "technical", subject: "Telegram", message: "How do I connect Telegram?" });
+      const created = await user("POST", "/api/support/tickets", { category: "technical", subject: "Slack", message: "How do I connect Slack?" });
       assert.equal(created.status, 201);
       const id = created.data.ticket.id;
       let tk = await t.settled(user, id);

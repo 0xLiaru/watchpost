@@ -227,17 +227,12 @@ describe("store", () => {
     assert.deepEqual(store.dueChannelIds(Date.now() + 1e9), []);
   });
 
-  it("sessions expire and Telegram link codes work once", () => {
+  it("sessions expire", () => {
     const store = new Store(":memory:");
     const { userId } = seedUser(store, "a@example.com");
     store.createSession({ tokenHash: "h1", userId, expiresAt: 2000, userAgent: null }, 1000);
     assert.equal(store.sessionUser("h1", 1500)?.user.id, userId);
     assert.equal(store.sessionUser("h1", 2500), null);
-    store.createTelegramLink("code1", userId, 5000);
-    assert.equal(store.consumeTelegramLink("code1", 6000), null, "expired");
-    store.createTelegramLink("code2", userId, 5000);
-    assert.equal(store.consumeTelegramLink("code2", 1000), userId);
-    assert.equal(store.consumeTelegramLink("code2", 1000), null, "single use");
   });
 
   it("splits watched contracts into groups of 25 and keeps cursors when contracts are added", () => {

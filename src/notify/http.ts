@@ -29,7 +29,7 @@ function parseRetryAfter(res: Response, body: unknown): number | null {
   }
   if (body && typeof body === "object") {
     const b = body as { retry_after?: unknown; parameters?: { retry_after?: unknown } };
-    // Discord: { retry_after: 1.5 } (saniye) · Telegram: { parameters: { retry_after: 30 } }
+    // Discord: { retry_after: 1.5 } (saniye) · bazı servisler: { parameters: { retry_after: 30 } }
     const secs = Number(b.parameters?.retry_after ?? b.retry_after);
     if (Number.isFinite(secs) && secs >= 0) return secs * 1000;
   }
@@ -47,7 +47,7 @@ function describeBody(body: unknown): string {
 }
 
 /**
- * JSON gövdeyi POST eder. Hata mesajlarına URL eklenmez: Telegram URL'si bot token'ını içerir.
+ * JSON gövdeyi POST eder. Hata mesajlarına URL eklenmez: webhook adresleri gizli anahtar içerebilir.
  * 408, 429 ve 5xx yanıtları ile ağ hataları tekrar denenebilir sayılır.
  */
 export async function postJson(

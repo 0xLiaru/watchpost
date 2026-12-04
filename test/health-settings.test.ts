@@ -76,15 +76,13 @@ describe("settings", () => {
     assert.equal(s.allowSignup, true);
     assert.equal(s.allowPrivateWebhooks, false);
     assert.equal(s.trustProxy, false);
-    assert.equal(s.telegramBotToken, null);
   });
 
   it("reads overrides", () => {
-    const s = loadSettings({ PORT: "9000", ALLOW_SIGNUP: "false", MAX_CONTRACTS_PER_USER: "3", TELEGRAM_BOT_TOKEN: "1:x", PUBLIC_URL: "https://watch.example.com" });
+    const s = loadSettings({ PORT: "9000", ALLOW_SIGNUP: "false", MAX_CONTRACTS_PER_USER: "3", PUBLIC_URL: "https://watch.example.com" });
     assert.equal(s.port, 9000);
     assert.equal(s.allowSignup, false);
     assert.equal(s.maxContractsPerUser, 3);
-    assert.equal(s.telegramBotToken, "1:x");
     assert.equal(s.publicUrl, "https://watch.example.com");
   });
 

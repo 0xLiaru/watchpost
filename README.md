@@ -4,7 +4,7 @@ Real-time security monitoring and alerting for Soroban smart contracts on Stella
 
 [Türkçe özet aşağıda](#türkçe)
 
-Nöbetçi continuously reads the events of the contracts you watch through Stellar RPC. When it sees a large withdrawal, an admin or upgrade change, or unusual activity, it notifies you within seconds on Telegram, Discord, Slack or your own webhook. If Nöbetçi itself loses contact with the network, it tells you that too.
+Nöbetçi continuously reads the events of the contracts you watch through Stellar RPC. When it sees a large withdrawal, an admin or upgrade change, or unusual activity, it notifies you within seconds by email, on Discord or Slack, or through your own webhook. If Nöbetçi itself loses contact with the network, it tells you that too.
 
 Nöbetçi only **reads** from Stellar. It holds no keys, signs no transactions and moves no funds.
 
@@ -15,7 +15,7 @@ Nöbetçi only **reads** from Stellar. It holds no keys, signs no transactions a
 - **Accounts.** Anyone can sign up, add their own contracts and choose where alerts go. Each account only sees its own data.
 - **Rules.** Large transfer, admin change, event watch and volume spike, with per-rule severity and cooldown. Starter templates for token contracts.
 - **Billing.** A 3-day free trial, then prepaid Monthly (19 USDC) or Yearly (190 USDC) plans paid on Stellar. Payments are detected automatically.
-- **Notifications.** Telegram (connect with one click through the platform bot), Discord, Slack, email and signed webhooks. Each channel has its own minimum severity.
+- **Notifications.** Email, Discord, Slack and signed webhooks. Each channel has its own minimum severity.
 - **Reliable delivery.** Alerts are stored first and delivered from a persistent queue, with retries, rate-limit handling and digest messages during bursts.
 - **Dashboard.** Overview, searchable alert history with CSV export, contract and rule management, channel status with test and retry.
 - **Two languages.** English and Turkish. Each user's alerts are written in their chosen language.
@@ -93,14 +93,6 @@ To restore, stop the service, replace `nobetci.db` in the data volume with a bac
 
 `/contact` lets anyone write to you without an account. Messages are stored, emailed to every address in `ADMIN_EMAILS` (with Reply-To set to the sender) and listed in the Admin tab, where you can reply by email and mark them as handled. A hidden field and a limit of 5 messages per hour per IP keep bots out.
 
-### Telegram
-
-1. Create a bot with [@BotFather](https://t.me/BotFather) and copy its token.
-2. Put the token in `.env` as `TELEGRAM_BOT_TOKEN` and restart.
-3. Users click **Connect Telegram** on the Notifications page and press Start in the chat that opens (or add the bot to a group). The channel appears automatically.
-
-Without a token, Telegram is hidden and Discord, Slack and webhooks remain available.
-
 ### Billing (USDC on Stellar)
 
 New accounts get a 3-day trial with every feature. After that, monitoring of the account's contracts pauses until a plan is paid; contracts, rules and alert history are kept.
@@ -142,7 +134,7 @@ A suspended account is signed out everywhere, cannot sign in or reset its passwo
 
 Every account has a **Support** page for tickets (topics: billing, account, contracts and alerts, other). Admins answer them in the Admin tab; the customer gets team replies by email.
 
-By default, a free built-in assistant replies right away: it matches the question against a Turkish/English FAQ (adding contracts, rules, Telegram/Discord/Slack/webhooks, missed alerts, prices, paying with a memo, payments not applied, expiry, password, account deletion, export, limits) and fills in the customer's own details, such as the memo of their open payment request or the last error of a failing channel. Nothing leaves the server and it costs nothing. If nothing matches, the same answer would be repeated, or the topic needs a person (refunds, "I paid but it's not active" with no payment found, a pasted secret key, asking for a person), the ticket goes to the team. The same FAQ is shown on the Support page.
+By default, a free built-in assistant replies right away: it matches the question against a Turkish/English FAQ (adding contracts, rules, email/Discord/Slack/webhooks, missed alerts, prices, paying with a memo, payments not applied, expiry, password, account deletion, export, limits) and fills in the customer's own details, such as the memo of their open payment request or the last error of a failing channel. Nothing leaves the server and it costs nothing. If nothing matches, the same answer would be repeated, or the topic needs a person (refunds, "I paid but it's not active" with no payment found, a pasted secret key, asking for a person), the ticket goes to the team. The same FAQ is shown on the Support page.
 
 Optionally, with `ANTHROPIC_API_KEY` set, an AI assistant (Claude, `claude-opus-5-5` by default) writes the first reply within seconds. It knows the product, the plans and prices from your settings, and a summary of that customer's account (plan, contracts, channels and their last errors, payment requests and memos). It has no tools and cannot change anything: it never applies payments, extends access or refunds. When a person is needed (a payment without a memo, a bug, a refund, an upset customer, or when it is not sure), or when the customer presses "Ask for a person", the ticket is handed to the team and every address in `ADMIN_EMAILS` gets an email with the reason. After a team reply, the AI stays out of that ticket.
 
@@ -185,7 +177,6 @@ All settings are environment variables. See [.env.example](.env.example) for the
 | `HEALTH_ALERT_AFTER_SECONDS` | `120` | Outage alert threshold |
 | `ALLOW_SIGNUP` | `true` | Allow new accounts |
 | `MAX_CONTRACTS_PER_USER` / `MAX_RULES_PER_CONTRACT` / `MAX_CHANNELS_PER_USER` | `25` / `20` / `10` | Per-account limits |
-| `TELEGRAM_BOT_TOKEN` | empty | Platform Telegram bot |
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` | empty / `587` | SMTP server for account emails |
 | `SMTP_SECURE` | `true` on port 465 | TLS from the start instead of STARTTLS |
 | `MAIL_FROM` | — | Sender address; required with SMTP |
@@ -250,7 +241,7 @@ Webhook URLs must use HTTPS and must not point to localhost or private networks.
 
 - Passwords are hashed with scrypt. Sessions use random tokens; only their hash is stored. Cookies are `HttpOnly` and `SameSite=Lax`, and `Secure` when `PUBLIC_URL` is HTTPS.
 - State-changing requests require a custom header and a same-origin check (CSRF protection).
-- Sign-in, sign-up, password reset requests (3 emails per address per hour), channel tests and Telegram links are rate limited.
+- Sign-in, sign-up, password reset requests (3 emails per address per hour), channel tests and the contact form are rate limited.
 - Password reset and email verification tokens are random, stored only as a hash, expire, and can be used once.
 - The contact form has a hidden bot field and a per-IP limit; email alert channels can only send to the account's own verified address.
 - Billing holds no keys and signs nothing. A payment is credited only once per operation, only for the configured asset and issuer, and only when its memo matches an invoice of that account.
@@ -262,7 +253,7 @@ Run Nöbetçi behind a TLS-terminating reverse proxy in production and set `PUBL
 ## How it works
 
 ```
-Stellar RPC ──getEvents──▶ Watcher ──▶ RuleEngine ──▶ Outbox (SQLite: alerts + deliveries) ──▶ Telegram / Discord / Slack / Webhook
+Stellar RPC ──getEvents──▶ Watcher ──▶ RuleEngine ──▶ Outbox (SQLite: alerts + deliveries) ──▶ Email / Discord / Slack / Webhook
                               │                                    ▲      (retries, digests)
                               └─ cursors ─▶ Store   HealthMonitor ─┘      (outage / recovery alerts)
 ```
@@ -291,11 +282,11 @@ Runs the type checker and the test suite.
 
 | Stage | Scope |
 | --- | --- |
-| v0.1 | Event monitoring, 4 rule types, Telegram/Discord/webhook, dashboard |
+| v0.1 | Event monitoring, 4 rule types, Discord/webhook, dashboard |
 | v0.2 | Persistent delivery queue, retries, Slack, digests, outage alerts |
 | v0.3 | New dashboard: filters, search, alert details, CSV export |
-| v1.0 | Multi-user service: accounts, per-user contracts, rules and channels, one-click Telegram, English and Turkish |
-| **Now (v1.1)** | Launch: USDC billing, admin panel, support with FAQ/AI assistant, email verification, email alerts, landing page, contact form, legal pages, admin outage emails, automatic backups, HTTPS deployment |
+| v1.0 | Multi-user service: accounts, per-user contracts, rules and channels, English and Turkish |
+| **Now (v1.1)** | Launch (Telegram removed; email alerts instead): USDC billing, admin panel, support with FAQ/AI assistant, email verification, email alerts, landing page, contact form, legal pages, admin outage emails, automatic backups, HTTPS deployment |
 | Next | Failure-rate rule from transaction results, upgrade detection without events, card payments, team accounts |
 
 ## License
@@ -306,7 +297,7 @@ MIT
 
 ## Türkçe
 
-Nöbetçi, Stellar üzerindeki Soroban contract'ları için canlı güvenlik izleme ve uyarı servisidir. İzlediğiniz contract'ların olaylarını Stellar RPC üzerinden sürekli okur; büyük bir çekim, yetki ya da kod değişikliği veya olağan dışı bir hareket gördüğünde Telegram, Discord, Slack veya webhook ile saniyeler içinde haber verir. Yalnızca okur; anahtar tutmaz, işlem imzalamaz.
+Nöbetçi, Stellar üzerindeki Soroban contract'ları için canlı güvenlik izleme ve uyarı servisidir. İzlediğiniz contract'ların olaylarını Stellar RPC üzerinden sürekli okur; büyük bir çekim, yetki ya da kod değişikliği veya olağan dışı bir hareket gördüğünde e-posta, Discord, Slack veya webhook ile saniyeler içinde haber verir. Yalnızca okur; anahtar tutmaz, işlem imzalamaz.
 
 **Kullanım:** Hesap açın, contract adresini ekleyin (token contract'ları için hazır kurallar var), Bildirimler sayfasından bir kanal bağlayıp deneme bildirimi gönderin. Arayüz ve uyarı metinleri Türkçe ya da İngilizce olabilir; dil Ayarlar'dan değiştirilir.
 
@@ -318,7 +309,7 @@ Copy-Item .env.example .env
 npm run dev
 ```
 
-Ardından <http://localhost:8787> adresini açın. Docker ile çalıştırmak ve Telegram botunu bağlamak için yukarıdaki "Docker" ve "Telegram" bölümlerine bakın. Telegram için @BotFather ile bir bot oluşturup token'ı `.env` dosyasındaki `TELEGRAM_BOT_TOKEN` satırına yazmanız yeterlidir; kullanıcılar Telegram'ı tek tıkla bağlar.
+Ardından <http://localhost:8787> adresini açın. Docker ile çalıştırmak için yukarıdaki "Docker" bölümüne bakın.
 
 **Parola sıfırlama:** `.env` dosyasına SMTP bilgilerinizi (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`) yazın. SMTP yoksa giriş sayfasındaki "Parolanızı mı unuttunuz?" bağlantısı gizlenir. Geliştirirken `MAIL_TRANSPORT=log` ile e-postalar gönderilmeden sunucu günlüğüne yazılır.
 

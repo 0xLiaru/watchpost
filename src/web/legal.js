@@ -24,7 +24,7 @@
         {
           h: "2. What the service does",
           p: [
-            "Nöbetçi reads public data from the Stellar network about the Soroban contracts you add, checks it against the rules you set, and sends alerts to the channels you choose (email, Telegram, Slack, Discord or webhooks).",
+            "Nöbetçi reads public data from the Stellar network about the Soroban contracts you add, checks it against the rules you set, and sends alerts to the channels you choose (email, Slack, Discord or webhooks).",
             "The service only reads public network data. It never asks for, stores or uses your secret keys, and it cannot sign, stop or reverse transactions.",
           ],
         },
@@ -114,7 +114,7 @@
         {
           h: "4. Who we share it with",
           p: [
-            "We do not sell personal data. We share it only with providers we need to run the service: our hosting provider, our email delivery provider, and the messaging platforms you choose for alerts (for example Telegram, Slack or Discord), which receive the alert text you asked us to send.",
+            "We do not sell personal data. We share it only with providers we need to run the service: our hosting provider, our email delivery provider, and the messaging platforms you choose for alerts (for example Slack or Discord), which receive the alert text you asked us to send.",
             "If the optional AI support assistant is turned on, the text of your support ticket and a short summary of your account (plan, number of contracts and channels — never secret keys or passwords) are sent to Anthropic to draft a reply. The built-in FAQ assistant does not send data anywhere.",
             "Some of these providers may store data outside Türkiye. Where KVKK art. 9 or the GDPR requires it, such transfers rely on your explicit consent or on appropriate safeguards.",
           ],
@@ -192,7 +192,7 @@
         {
           h: "2. Hizmet ne yapar",
           p: [
-            "Nöbetçi, eklediğiniz Soroban contract'ları hakkında Stellar ağındaki herkese açık verileri okur, belirlediğiniz kurallarla karşılaştırır ve seçtiğiniz kanallara (e-posta, Telegram, Slack, Discord veya webhook) uyarı gönderir.",
+            "Nöbetçi, eklediğiniz Soroban contract'ları hakkında Stellar ağındaki herkese açık verileri okur, belirlediğiniz kurallarla karşılaştırır ve seçtiğiniz kanallara (e-posta, Slack, Discord veya webhook) uyarı gönderir.",
             "Hizmet yalnızca herkese açık ağ verisini okur. Gizli anahtarlarınızı hiçbir zaman istemez, saklamaz veya kullanmaz; işlem imzalayamaz, durduramaz ya da geri alamaz.",
           ],
         },
@@ -282,7 +282,7 @@
         {
           h: "4. Kimlerle paylaşıyoruz",
           p: [
-            "Kişisel verilerinizi satmayız. Yalnızca hizmeti çalıştırmak için gereken sağlayıcılarla paylaşırız: barındırma sağlayıcımız, e-posta gönderim sağlayıcımız ve uyarılar için seçtiğiniz mesajlaşma platformları (ör. Telegram, Slack, Discord); bunlar göndermemizi istediğiniz uyarı metnini alır.",
+            "Kişisel verilerinizi satmayız. Yalnızca hizmeti çalıştırmak için gereken sağlayıcılarla paylaşırız: barındırma sağlayıcımız, e-posta gönderim sağlayıcımız ve uyarılar için seçtiğiniz mesajlaşma platformları (ör. Slack, Discord); bunlar göndermemizi istediğiniz uyarı metnini alır.",
             "İsteğe bağlı yapay zekâ destek asistanı açıksa, destek talebinizin metni ve hesabınızın kısa bir özeti (plan, contract ve kanal sayısı — asla gizli anahtar veya şifre değil) yanıt taslağı hazırlanması için Anthropic'e gönderilir. Yerleşik SSS asistanı hiçbir yere veri göndermez.",
             "Bu sağlayıcılardan bazıları verileri Türkiye dışında saklayabilir. KVKK md. 9'un veya GDPR'ın gerektirdiği hallerde bu aktarımlar açık rızanıza veya uygun güvencelere dayanır.",
           ],

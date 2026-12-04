@@ -23,7 +23,6 @@ export interface SupportFacts {
   channels: number;
   maxChannels: number;
   failingChannels: { name: string; lastError: string | null }[];
-  telegramBot: boolean;
   serviceHealthy: boolean;
 }
 
@@ -86,25 +85,6 @@ const ENTRIES: Entry[] = [
       ),
   },
   {
-    id: "telegram",
-    strong: ["telegram"],
-    question: { tr: "Telegram bildirimlerini nasıl bağlarım?", en: "How do I connect Telegram?" },
-    keys: ["telegram", "bot"],
-    phrases: ["telegram bagla", "connect telegram"],
-    answer: (L, f) =>
-      f && !f.telegramBot
-        ? pick(
-            L,
-            "Bu sunucuda Telegram botu henüz kurulmamış. Şimdilik Discord, Slack ya da kendi webhook adresinizi kullanabilirsiniz (Bildirimler → Kanal ekle).",
-            "The Telegram bot is not set up on this server yet. For now you can use Discord, Slack or your own webhook (Notifications → Add channel).",
-          )
-        : pick(
-            L,
-            `Bildirimler sayfasında "Kanal ekle" → Telegram'ı seçin ve "Telegram'ı bağla"ya basın. Açılan Telegram sohbetinde "Başlat"a (Start) basmanız yeterli; kanal kendiliğinden eklenir. Ardından "Deneme gönder" ile mesajın geldiğini kontrol edin.`,
-            `On the Notifications page choose "Add channel" → Telegram and press "Connect Telegram". In the Telegram chat that opens, press Start; the channel is added automatically. Then use "Send test" to check that the message arrives.`,
-          ),
-  },
-  {
     id: "webhooks",
     strong: ["discord", "slack", "webhook"],
     question: { tr: "Discord, Slack ya da webhook nasıl eklenir?", en: "How do I add Discord, Slack or a webhook?" },
@@ -127,7 +107,7 @@ const ENTRIES: Entry[] = [
       if (f) {
         if (!f.serviceHealthy) lines.push(pick(L, "Şu an izleme servisinde bir gecikme var; ekibimiz haberdar. Servis düzelince bekleyen uyarılar gönderilir.", "The monitoring service is currently delayed; the team is aware. Pending alerts are sent once it recovers."));
         if (f.contracts === 0) lines.push(pick(L, "Henüz izlenen bir contract'ınız yok. Önce Contract'lar sayfasından bir contract ekleyin.", "You don't monitor any contract yet. Add one on the Contracts page first."));
-        if (f.channels === 0) lines.push(pick(L, "Henüz bildirim kanalınız yok. Bildirimler sayfasından Telegram, Discord, Slack ya da webhook ekleyin.", "You have no notification channel yet. Add Telegram, Discord, Slack or a webhook on the Notifications page."));
+        if (f.channels === 0) lines.push(pick(L, "Henüz bildirim kanalınız yok. Bildirimler sayfasından e-posta, Discord, Slack ya da webhook ekleyin.", "You have no notification channel yet. Add email, Discord, Slack or a webhook on the Notifications page."));
         for (const c of f.failingChannels) {
           lines.push(
             pick(

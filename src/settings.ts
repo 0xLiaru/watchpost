@@ -9,7 +9,7 @@ export interface Settings {
   rpcUrl: string;
   host: string;
   port: number;
-  /** Kullanıcıların paneli açtığı adres; çerez güvenliği ve Telegram bağlantıları için kullanılır. */
+  /** Kullanıcıların paneli açtığı adres; çerez güvenliği ve e-postadaki bağlantılar için kullanılır. */
   publicUrl: string;
   dbPath: string;
   pollIntervalSeconds: number;
@@ -22,8 +22,6 @@ export interface Settings {
   maxContractsPerUser: number;
   maxRulesPerContract: number;
   maxChannelsPerUser: number;
-  telegramBotToken: string | null;
-  telegramApiBase: string;
   /** Webhook adreslerinin yerel/özel ağları göstermesine izin verir (yalnızca geliştirme ve testler için). */
   allowPrivateWebhooks: boolean;
   /** Ters vekil arkasında istemci IP'si için X-Forwarded-For başlığına güvenilir. */
@@ -181,8 +179,6 @@ export function loadSettings(env: NodeJS.ProcessEnv = process.env): Settings {
     maxContractsPerUser: int(env, "MAX_CONTRACTS_PER_USER", 25, 1, 1000),
     maxRulesPerContract: int(env, "MAX_RULES_PER_CONTRACT", 20, 1, 200),
     maxChannelsPerUser: int(env, "MAX_CHANNELS_PER_USER", 10, 1, 100),
-    telegramBotToken: str(env, "TELEGRAM_BOT_TOKEN") ?? null,
-    telegramApiBase: url(str(env, "TELEGRAM_API_BASE") ?? "https://api.telegram.org", "TELEGRAM_API_BASE"),
     allowPrivateWebhooks: bool(env, "ALLOW_PRIVATE_WEBHOOKS", false),
     trustProxy: bool(env, "TRUST_PROXY", false),
     mail: {

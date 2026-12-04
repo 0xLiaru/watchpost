@@ -1,5 +1,5 @@
 /**
- * Sunucu tarafında üretilen metinler (uyarılar, bildirimler, API hata mesajları, Telegram botu).
+ * Sunucu tarafında üretilen metinler (uyarılar, bildirimler, API hata mesajları, e-postalar).
  * Her kullanıcının dili hesabında saklanır; uyarılar ve bildirimler o dilde üretilir.
  */
 export type Locale = "tr" | "en";
@@ -70,13 +70,6 @@ const tr = {
     testAccount: "Hesap",
   },
 
-  telegram: {
-    connected: (account: string) =>
-      `Bu sohbet Nöbetçi hesabına bağlandı (${account}). Uyarılar buraya gönderilecek. Ayarları panelden değiştirebilirsiniz.`,
-    invalidCode: "Bağlantı kodu geçersiz ya da süresi dolmuş. Panelden yeni bir bağlantı oluşturun.",
-    help: "Bu bot Nöbetçi uyarılarını gönderir. Bir sohbeti bağlamak için panelde Bildirimler > Telegram'ı bağla adımını izleyin.",
-    chatPrivate: "Özel sohbet",
-  },
 
   mail: {
     greeting: (name: string) => `Merhaba ${name},`,
@@ -170,9 +163,6 @@ const tr = {
     channelLimit: (n: number) => `Hesap başına en fazla ${n} bildirim kanalı eklenebilir.`,
     channelTypeInvalid: "Geçersiz kanal türü.",
     channelNameInvalid: "Kanal adı 1–60 karakter olmalı.",
-    telegramUnavailable: "Telegram botu bu sunucuda yapılandırılmamış.",
-    telegramChatInvalid: "Telegram sohbet ID'si bir sayı olmalı (gruplarda eksi işaretiyle başlar).",
-    telegramThreadInvalid: "Konu (thread) ID'si pozitif bir sayı olmalı.",
     discordUrlInvalid: "Discord webhook adresi https://discord.com/api/webhooks/ ile başlamalı.",
     slackUrlInvalid: "Slack webhook adresi https://hooks.slack.com/ ile başlamalı.",
     webhookUrlInvalid: "Webhook adresi https:// ile başlayan geçerli bir adres olmalı.",
@@ -215,7 +205,7 @@ const tr = {
     event_watch: "Olay takibi",
     volume_spike: "Hacim artışı",
   },
-  channelTypes: { telegram: "Telegram", discord: "Discord", slack: "Slack", webhook: "Webhook", email: "E-posta" },
+  channelTypes: { discord: "Discord", slack: "Slack", webhook: "Webhook", email: "E-posta" },
   csv: {
     header: ["No", "Zaman (UTC)", "Önem", "Kaynak", "Contract", "Contract ID", "Kural", "Başlık", "Ayrıntı", "Ledger", "İşlem", "İşlem bağlantısı"],
     severity: { critical: "Kritik", warning: "Uyarı", info: "Bilgi" },
@@ -286,13 +276,6 @@ const en: Messages = {
     testAccount: "Account",
   },
 
-  telegram: {
-    connected: (account) =>
-      `This chat is now connected to the Nöbetçi account ${account}. Alerts will be sent here. You can change settings in the dashboard.`,
-    invalidCode: "This link code is invalid or has expired. Create a new link in the dashboard.",
-    help: "This bot delivers Nöbetçi alerts. To connect a chat, go to Notifications > Connect Telegram in the dashboard.",
-    chatPrivate: "Private chat",
-  },
 
   mail: {
     greeting: (name) => `Hello ${name},`,
@@ -386,9 +369,6 @@ const en: Messages = {
     channelLimit: (n) => `You can add up to ${n} notification channels per account.`,
     channelTypeInvalid: "Invalid channel type.",
     channelNameInvalid: "Channel name must be 1–60 characters.",
-    telegramUnavailable: "The Telegram bot is not configured on this server.",
-    telegramChatInvalid: "Telegram chat ID must be a number (group IDs start with a minus sign).",
-    telegramThreadInvalid: "Topic (thread) ID must be a positive number.",
     discordUrlInvalid: "Discord webhook URL must start with https://discord.com/api/webhooks/.",
     slackUrlInvalid: "Slack webhook URL must start with https://hooks.slack.com/.",
     webhookUrlInvalid: "Webhook URL must be a valid address starting with https://.",
@@ -431,7 +411,7 @@ const en: Messages = {
     event_watch: "Event watch",
     volume_spike: "Volume spike",
   },
-  channelTypes: { telegram: "Telegram", discord: "Discord", slack: "Slack", webhook: "Webhook", email: "Email" },
+  channelTypes: { discord: "Discord", slack: "Slack", webhook: "Webhook", email: "Email" },
   csv: {
     header: ["No", "Time (UTC)", "Severity", "Source", "Contract", "Contract ID", "Rule", "Title", "Detail", "Ledger", "Transaction", "Transaction link"],
     severity: { critical: "Critical", warning: "Warning", info: "Info" },

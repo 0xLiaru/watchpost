@@ -937,7 +937,7 @@ function landing(main) {
     h(
       "section",
       { class: "site-section", "aria-labelledby": "s-features" },
-      h("div", { class: "site-inner" }, h("h2", { id: "s-features" }, T("site.featuresTitle")), h("div", { class: "features" }, ["rules", "channels", "history", "readonly", "telegram", "lang"].map(feature))),
+      h("div", { class: "site-inner" }, h("h2", { id: "s-features" }, T("site.featuresTitle")), h("div", { class: "features" }, ["rules", "channels", "history", "readonly", "setup", "lang"].map(feature))),
     ),
     h(
       "section",
@@ -2973,14 +2973,11 @@ function ruleDialog(contract, rule) {
 
 async function channelsView(main) {
   const limit = state.meta?.limits?.channels ?? 10;
-  const tgEnabled = Boolean(state.meta?.telegram?.enabled);
-  const addBtn = h("button", { type: "button", class: tgEnabled ? "btn" : "btn btn-primary", onclick: () => channelDialog() }, T("channels.add"));
-  const tgBtn = tgEnabled ? h("button", { type: "button", class: "btn btn-primary", onclick: () => telegramDialog() }, T("channels.connectTelegram")) : null;
+  const addBtn = h("button", { type: "button", class: "btn btn-primary", onclick: () => channelDialog() }, T("channels.add"));
   const retryAll = h("button", { type: "button", class: "btn" }, T("channels.retryAll"));
-  main.append(pageHead(T("channels.title"), T("channels.lead"), retryAll, addBtn, tgBtn));
+  main.append(pageHead(T("channels.title"), T("channels.lead"), retryAll, addBtn));
   const panel = h("section", { class: "panel" });
   main.append(panel);
-  if (!tgEnabled) main.append(h("p", { class: "muted small note" }, T("channels.telegramUnavailable")));
 
   const load = async () => {
     try {
@@ -2988,7 +2985,6 @@ async function channelsView(main) {
       state.channels = r.items;
       const full = r.items.length >= limit;
       addBtn.disabled = full;
-      if (tgBtn) tgBtn.disabled = full;
       addBtn.title = full ? T("channels.limit", limit) : "";
       const failed = r.items.reduce((n, c) => n + c.failed, 0);
       retryAll.disabled = failed === 0;
@@ -3028,8 +3024,7 @@ async function channelsView(main) {
               h(
                 "div",
                 { class: "link-row center" },
-                tgEnabled ? h("button", { type: "button", class: "btn btn-primary", onclick: () => telegramDialog() }, T("channels.connectTelegram")) : null,
-                h("button", { type: "button", class: tgEnabled ? "btn" : "btn btn-primary", onclick: () => channelDialog() }, T("channels.add")),
+                h("button", { type: "button", class: "btn btn-primary", onclick: () => channelDialog() }, T("channels.add")),
               ),
             ),
       );
@@ -3043,7 +3038,7 @@ async function channelsView(main) {
   startRefresh(load);
   if (new URLSearchParams(location.search).get("new") === "1") {
     history.replaceState(null, "", "/channels");
-    if (!addBtn.disabled) (tgEnabled ? telegramDialog : channelDialog)();
+    if (!addBtn.disabled) channelDialog();
   }
 }
 
@@ -3061,7 +3056,6 @@ async function retryDeliveries(channelId, button, reload) {
 
 function channelTarget(c) {
   const cfg = c.config;
-  if (c.type === "telegram") return `${cfg.chatTitle || cfg.chatId}${cfg.threadId ? ` · ${T("channels.thread")} ${cfg.threadId}` : ""}`;
   if (c.type === "webhook") return `${cfg.target}${cfg.hasSecret ? ` · ${T("channels.signed")}` : ""}`;
   return cfg.target || "";
 }
@@ -3147,7 +3141,6 @@ function channelRow(c, reload) {
 
 function channelDialog(channel) {
   const editing = Boolean(channel);
-  const tgEnabled = Boolean(state.meta?.telegram?.enabled);
   const cfg = channel?.config || {};
   const emailEnabled = Boolean(state.meta?.emailAlerts);
   const types = [
@@ -3155,7 +3148,6 @@ function channelDialog(channel) {
     "discord",
     "slack",
     "webhook",
-    ...(tgEnabled || channel?.type === "telegram" ? ["telegram"] : []),
   ];
   const form = h("form", { class: "form", novalidate: true });
   const keepHint = editing ? T("channels.keepUrl") : null;
@@ -3208,19 +3200,6 @@ function channelDialog(channel) {
       }),
       editing && cfg.hasSecret ? checkbox({ label: T("channels.clearSecret"), name: "clearSecret", checked: false }) : null,
     ),
-    telegram: h(
-      "div",
-      { class: "form-group" },
-      field({
-        label: T("channels.chatId"),
-        name: "chatId",
-        value: cfg.chatId || "",
-        required: true,
-        placeholder: "-1001234567890",
-        hint: T("channels.chatIdHint", state.meta?.telegram?.username || ""),
-      }),
-      field({ label: T("channels.threadId"), name: "threadId", value: cfg.threadId || "", hint: T("channels.threadIdHint") }),
-    ),
   };
 
   const typeField = field({
@@ -3267,7 +3246,6 @@ function channelDialog(channel) {
       discord: { webhookUrl: v.discordUrl, criticalMention: v.criticalMention },
       slack: { webhookUrl: v.slackUrl },
       webhook: { url: v.webhookUrl, secret: v.secret },
-      telegram: { chatId: v.chatId, threadId: v.threadId },
       email: {},
     }[type];
     const body = { type, name: v.name, minSeverity: v.minSeverity, enabled: v.enabled, config, clearSecret: v.clearSecret === true };
@@ -3284,52 +3262,6 @@ function channelDialog(channel) {
     toast(editing ? T("common.saved") : T("channels.added", r.item.name));
     channelsView.reload();
   });
-}
-
-async function telegramDialog() {
-  let tg;
-  try {
-    tg = await api("/api/telegram/link", { method: "POST" });
-  } catch (e) {
-    return toast(e.message, true);
-  }
-  const before = new Map(state.channels.filter((c) => c.type === "telegram").map((c) => [c.id, c.config.chatId]));
-  const status = h("p", { class: "status-line", role: "status", "aria-live": "polite" }, h("span", { class: "spinner", "aria-hidden": "true" }), T("telegram.waiting"));
-  let poll = null;
-  const { close } = openDialog({
-    title: T("telegram.title"),
-    onClose: () => {
-      clearInterval(poll);
-      channelsView.reload?.();
-    },
-    body: [
-      h("p", {}, T("telegram.lead")),
-      h("ol", { class: "plain-steps" }, h("li", {}, T("telegram.step1")), h("li", {}, T("telegram.step2")), h("li", {}, T("telegram.step3"))),
-      h("div", { class: "link-row" }, extLink(tg.urls.chat, T("telegram.openChat"), "btn btn-primary"), extLink(tg.urls.group, T("telegram.addGroup"), "btn")),
-      h("p", { class: "small muted" }, T("telegram.expires", fmtClock(tg.expiresAt))),
-      status,
-    ],
-  });
-  const expiresAt = Date.parse(tg.expiresAt);
-  poll = setInterval(async () => {
-    if (Date.now() > expiresAt) {
-      clearInterval(poll);
-      status.replaceChildren(T("telegram.expired"));
-      return;
-    }
-    try {
-      const r = await api("/api/channels");
-      const added = r.items.find((c) => c.type === "telegram" && before.get(c.id) !== c.config.chatId);
-      if (added) {
-        clearInterval(poll);
-        state.channels = r.items;
-        close();
-        toast(T("telegram.connected", added.name));
-      }
-    } catch {
-      /* Try again on the next tick. */
-    }
-  }, 3000);
 }
 
 /* ===================== Settings ===================== */
